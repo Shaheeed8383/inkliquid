@@ -1391,7 +1391,8 @@ async function paintBoard(){
     const query=lbDay==='week'||lbDay==='month'?'?period='+lbDay:lbDay==='yesterday'?'?day=yesterday':'';const r=await fetch('/api/leaderboard'+query,{headers:h});d=await r.json();if(!r.ok)throw Error(d.error)}
   catch(e){T.innerHTML='<p class="empty">The leaderboard is only available on the live site. It needs the Ink Liquid server.</p>';$('lbMe').innerHTML='';return}
   $('lbSub').textContent=lbDay==='yesterday'?`Final results for ${fmtDay(d.day)} · ${d.players} trader${d.players===1?'':'s'}`:lbDay==='today'?`${d.players} ranked trader${d.players===1?'':'s'} today · resets in ${untilReset()} (00:00 ET)`: `${d.players} ranked trader${d.players===1?'':'s'} · ${lbDay==='week'?'last 7 days':'last 30 days'}`;
-  const me=d.me;
+  const me=d.me,X=$('lbPost');X.hidden=!SRV();
+  if(SRV())X.href='https://x.com/intent/tweet?text='+encodeURIComponent(`I'm paper trading on Ink Liquid${me?.rank&&lbDay==='today'?`, #${me.rank} on today's leaderboard`:''}. Trader name: ${A().name}`)+'&url='+encodeURIComponent(location.origin);
   $('lbMe').innerHTML=SRV()&&me?`<div class="lbme"><div><b>You</b> <span class="mute">· ${esc(A().name)}</span></div><div class="num"><b>${me.rank?'#'+me.rank:'Outside top 100'}</b> <span class="${me.pnl>=0?'up':'dn'}">${sgnUsd(me.pnl)}</span></div></div>`
     :`<div class="lbme"><span>${SRV()?(lbDay==='yesterday'?'You had no closed trades yesterday.':lbDay==='week'?'Close a paper trade this week to join the board.':lbDay==='month'?'Close a paper trade in the last 30 days to join the board.':'Close your first trade today to get ranked.'):'Log in to join the leaderboard.'}</span>${SRV()?'':'<button class="btn metal" id="lbLogin">Log in</button>'}</div>`;
   const L=$('lbLogin');if(L)L.onclick=()=>{closeModal('mBoard');openModal('mLogin')};

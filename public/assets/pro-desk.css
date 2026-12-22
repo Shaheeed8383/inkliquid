@@ -1034,4 +1034,4 @@ html body #shadowInstant#shadowInstant#shadowInstant,html body .sheet .go.go.go:
 
 /* Surprise rewards line on the leaderboard */
 :is(html,#sl) .lbGift{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:12px 15px;border:1px solid #9e70ff52;border-radius:16px;background:radial-gradient(120% 160% at 0 0,#7132f547,transparent 62%),#120e1c;color:#d3cbe3;font:14px/1.45 Inter,Arial,sans-serif}
-:is(html,#sl) .lbGift svg{flex:none;color:#b893ff}:is(html,#sl) .lbGift b{color:#f2ecff;font-weight:600}:is(html,#sl) .lbGift a{color:#b893ff;text-decoration:underline;text-underline-offset:3px}
+:is(html,#sl) .lbGift>span{flex:1;min-width:0}:is(html,#sl) .lbGift .btn{flex:none;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:9px 14px;white-space:nowrap}:is(html,#sl) .lbGift .btn[hidden]{display:none}@media(max-width:560px){:is(html,#sl) .lbGift{flex-wrap:wrap}:is(html,#sl) .lbGift .btn{flex:1 0 100%}}:is(html,#sl) .lbGift svg{flex:none;color:#b893ff}:is(html,#sl) .lbGift b{color:#f2ecff;font-weight:600}:is(html,#sl) .lbGift a{color:#b893ff;text-decoration:underline;text-underline-offset:3px}
