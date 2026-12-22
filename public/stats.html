@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070709"><meta name="description" content="Public Ink Liquid platform activity and Ink receipt anchor statistics.">
+<title>Platform stats · Ink Liquid</title>
+<link rel="canonical" href="https://inkliquid.pages.dev/stats">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Ink Liquid"><meta property="og:url" content="https://inkliquid.pages.dev/stats"><meta property="og:title" content="Ink Liquid · Public activity"><meta property="og:description" content="Aggregated paper trading activity and Ink receipt anchor status. No personal trading details."><meta property="og:image" content="https://inkliquid.pages.dev/og-ink.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ink Liquid public activity and receipt proof overview">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Ink Liquid · Public activity"><meta name="twitter:description" content="Aggregated paper trading activity and Ink receipt anchor status."><meta name="twitter:image" content="https://inkliquid.pages.dev/og-ink.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/assets/page.css?v=8b1a19bb7f">
+</head>
+<body><div class="page">
+<header class="head"><a class="brand" href="/" aria-label="Ink Liquid home"><img src="/assets/logo-transparent.webp" width="32" height="32" alt=""><span>INK LIQUID</span></a><nav aria-label="Main"><a href="/stats" aria-current="page">Stats</a><a href="/about">About</a><a class="enter" href="/terminal">Terminal</a></nav></header>
+<main><span class="eyebrow">Public activity</span><h1>Progress,<br><em>in the open.</em></h1><p class="lead">Aggregated platform activity and receipt anchoring. No aliases, accounts or personal trading details are shown here.</p>
+<section class="grid" aria-label="Platform metrics">
+<article class="metric"><span>Total traders</span><strong id="traders">—</strong></article><article class="metric"><span>Active in the last day</span><strong id="daily">—</strong></article><article class="metric"><span>Active in the last 7 days</span><strong id="weekly">—</strong></article><article class="metric"><span>Paper trades</span><strong id="trades">—</strong></article><article class="metric"><span>Receipts anchored</span><strong id="receipts">—</strong></article>
+</section>
+<section class="anchors"><h2>Latest receipt batches</h2><p>Each hour with new receipts, one code is recorded on Ink Sepolia, a test network. Trade details are never published.</p><div id="anchors" class="empty" role="status">Loading public stats…</div></section>
+<footer>Paper trading only. No real money or deposits. Not financial advice. Stats refresh from cached aggregate data.</footer>
+</main></div>
+<script>
+const fmt=n=>Number(n||0).toLocaleString();
+fetch('/api/public/stats').then(r=>{if(!r.ok)throw Error('Unavailable');return r.json()}).then(s=>{
+ document.querySelector('#traders').textContent=fmt(s.totalTraders);document.querySelector('#daily').textContent=fmt(s.dailyActiveTraders);document.querySelector('#weekly').textContent=fmt(s.weeklyActiveTraders);document.querySelector('#trades').textContent=fmt(s.totalTrades);document.querySelector('#receipts').textContent=fmt(s.receiptsAnchored);
+ const box=document.querySelector('#anchors'),rows=Array.isArray(s.latestAnchors)?s.latestAnchors:[];box.replaceChildren();
+ if(!rows.length){box.className='empty';box.textContent=s.receiptsAnchored>0?'The list of recent batches is not available right now.':'No receipts have been anchored yet.';return}
+ // Batches are named by their UTC hour: YYYYMMDDHH.
+ const when=b=>{const m=/^(\d{4})(\d\d)(\d\d)(\d\d)$/.exec(b);return m?new Date(Date.UTC(m[1],m[2]-1,m[3],m[4])).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Batch '+b};
+ box.className='';for(const a of rows){if(!/^https:\/\/explorer(-sepolia)?\.inkonchain\.com\//.test(a.url))continue;const row=document.createElement('div');row.className='anchor';const meta=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('small');title.textContent=when(a.batch);detail.textContent=fmt(a.count)+(a.count===1?' receipt':' receipts')+' · '+(a.network==='ink-mainnet'?'Ink':'Ink Sepolia');meta.append(title,detail);const link=document.createElement('a');link.href=a.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='View on Ink explorer ↗';row.append(meta,link);box.append(row)}
+}).catch(()=>{document.querySelectorAll('.metric strong').forEach(e=>e.textContent='—');document.querySelector('#anchors').textContent='Public stats are temporarily unavailable. Please try again later.'});
+</script></body></html>

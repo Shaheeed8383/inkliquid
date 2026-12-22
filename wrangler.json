@@ -1,0 +1,31 @@
+{
+  "name": "inkliquid",
+  "main": "cloudflare/worker.mjs",
+  "compatibility_date": "2026-06-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": false,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "inkliquid-data",
+      "database_id": "ec34062a-934b-41cc-8563-96fe34042cee"
+    }
+  ],
+  "vars": {
+    "INK_NETWORK": "sepolia"
+  },
+  "triggers": {
+    "crons": [
+      "5 * * * *"
+    ]
+  }
+}

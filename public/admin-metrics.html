@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Admin metrics · Ink Liquid</title>
+  <style>
+    :root{color-scheme:dark;font:15px/1.5 Inter,Manrope,system-ui,sans-serif;background:#0b0b13;color:#f1efff}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% 0,#292044 0,transparent 48%),#0b0b13}
+    main{width:min(920px,calc(100% - 32px));margin:48px auto}h1{font-size:clamp(28px,5vw,42px);margin:8px 0}p{color:#aaa7bd}.kicker{font:700 11px ui-monospace,monospace;letter-spacing:.16em;color:#c0aaff}
+    .panel{border:1px solid #ffffff20;border-radius:18px;background:linear-gradient(135deg,#1c1928,#11111a);padding:22px;box-shadow:0 18px 70px #0008}
+    form{display:flex;gap:10px;max-width:600px}input,button{min-height:46px;border-radius:12px;font:inherit}input{flex:1;min-width:0;padding:0 14px;background:#090911;border:1px solid #ffffff2a;color:inherit}button{padding:0 18px;color:#111322;font-weight:750;border:1px solid #fff;background:linear-gradient(160deg,#fff,#c4c4ee 40%,#b6ecff 78%,#a998ed);cursor:pointer}
+    #status{min-height:24px;color:#c7bfdc;font-size:13px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}.metric{padding:16px;border:1px solid #ffffff1b;border-radius:14px;background:#ffffff08}.metric span{display:block;color:#a9a5b8;font-size:12px}.metric b{display:block;margin-top:5px;font:750 25px ui-monospace,monospace;font-variant-numeric:tabular-nums}.wide{grid-column:1/-1}.daily{display:flex;gap:12px;align-items:end;height:120px;margin-top:12px}.day{flex:1;text-align:center;color:#aaa7bd;font-size:10px}.bar{width:100%;min-height:3px;margin-bottom:7px;border-radius:6px 6px 2px 2px;background:linear-gradient(#dacbff,#8a6bed)}small{color:#9894a8}
+    @media(max-width:620px){main{margin:24px auto}.panel{padding:16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric b{font-size:20px}.wide{grid-column:1/-1}form{flex-direction:column}button{width:100%}}
+  </style>
+</head>
+<body><main>
+  <div class="kicker">INK LIQUID / ADMIN</div><h1>Grant metrics</h1>
+  <section class="panel" aria-label="Admin metrics">
+    <p>Enter the Cloudflare admin token to load metrics from existing account and anchor storage. It is sent only in the request and is not saved.</p>
+    <form id="auth"><input id="token" type="password" autocomplete="current-password" placeholder="Admin access token" required><button>Load metrics</button></form>
+    <div id="status" role="status" aria-live="polite"></div>
+    <div id="results" hidden>
+      <small id="updated"></small>
+      <div class="grid">
+        <div class="metric"><span>Total users</span><b id="users">—</b></div>
+        <div class="metric"><span>Active traders · 24h</span><b id="daily">—</b></div>
+        <div class="metric"><span>Active traders · 7d</span><b id="weekly">—</b></div>
+        <div class="metric"><span>Recorded trades*</span><b id="trades">—</b></div>
+        <div class="metric"><span>Receipts in confirmed batches</span><b id="receipts">—</b></div>
+        <div class="metric"><span>Mainnet anchor transactions</span><b id="mainnet">—</b></div>
+        <div class="metric wide"><span>Closed trades · last 7 days</span><div class="daily" id="chart"></div></div>
+      </div>
+      <p><small>* Recorded closed trades retained in account history plus currently open positions. Daily and weekly active traders are accounts with an opened or closed trade in the period. No extra tracking is collected.</small></p>
+    </div>
+  </section>
+</main>
+<script>
+const form=document.getElementById('auth'),token=document.getElementById('token'),status=document.getElementById('status'),results=document.getElementById('results');
+form.addEventListener('submit',async e=>{e.preventDefault();status.textContent='Loading existing account and anchor data…';results.hidden=true;try{
+  const r=await fetch('/api/admin/metrics',{headers:{authorization:'Bearer '+token.value}}),j=await r.json();if(!r.ok)throw Error(j.error||'Could not load metrics');
+  token.value='';for(const [id,key] of [['users','totalUsers'],['daily','dailyActiveTraders'],['weekly','weeklyActiveTraders'],['trades','totalTrades'],['receipts','receiptsAnchored'],['mainnet','mainnetAnchorTransactions']])document.getElementById(id).textContent=Number(j[key]||0).toLocaleString();
+  document.getElementById('updated').textContent='Updated '+new Date(j.generatedAt).toLocaleString();const data=j.tradesPerDay||[],max=Math.max(1,...data.map(x=>x.trades));
+  document.getElementById('chart').innerHTML=data.map(x=>`<div class="day"><div class="bar" style="height:${Math.max(3,Math.round(88*x.trades/max))}px" title="${x.trades} closed trades"></div>${new Date(x.date+'T12:00:00Z').toLocaleDateString(undefined,{weekday:'short'})}<br>${x.trades}</div>`).join('');results.hidden=false;status.textContent='';
+}catch(err){status.textContent=err.message;token.focus()}});
+</script>
+</body></html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070709">
+<meta name="description" content="A Ink Liquid paper trade receipt with a verifiable Ink batch commitment. Paper trading only. No real money.">
+<title>Paper trade receipt __RECEIPT_ID__ · Ink Liquid</title>
+<link rel="canonical" href="__RECEIPT_URL__">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Ink Liquid">
+<meta property="og:title" content="Verifiable paper trade receipt · Ink Liquid">
+<meta property="og:description" content="A paper trade receipt with a verifiable Ink batch commitment. No real money or deposits.">
+<meta property="og:url" content="__RECEIPT_URL__"><meta property="og:image" content="https://inkliquid.pages.dev/og-ink.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ink Liquid, private paper trading with Ink receipt proofs">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Verifiable paper trade receipt · Ink Liquid"><meta name="twitter:description" content="Check a paper trade receipt and its Ink batch commitment."><meta name="twitter:image" content="https://inkliquid.pages.dev/og-ink.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/assets/page.css?v=8b1a19bb7f">
+</head>
+<body><div class="page"><header class="head"><a class="brand" href="/" aria-label="Ink Liquid home"><img src="/assets/logo-transparent.webp" width="32" height="32" alt=""><span>INK LIQUID</span></a><nav aria-label="Main"><a href="/stats">Stats</a><a href="/about">About</a><a class="enter" href="/terminal">Terminal</a></nav></header><main>
+<span class="eyebrow">Public receipt · Ink</span><h1>Trade proof,<br><em>kept private.</em></h1><p class="lead">This share page contains only the details its trader chose to publish and the receipt batch status.</p>
+<section class="card" aria-live="polite"><div id="state" class="status">Checking receipt…</div><div id="details"></div></section>
+<div class="links"><a class="main" href="/terminal">Open Ink Liquid</a><a id="share" target="_blank" rel="noopener noreferrer" hidden>Share to X</a></div>
+<footer>Paper trading only. No real money or deposits. Not financial advice. Ink anchors commit to receipt hashes; they do not prove trades were executed.</footer>
+</main></div>
+<script>
+const id='__RECEIPT_ID__',state=document.querySelector('#state'),details=document.querySelector('#details');
+const cell=(label,value)=>{const box=document.createElement('div');box.className='cell';const span=document.createElement('span');span.textContent=label;const b=document.createElement('b');b.textContent=value;box.append(span,b);return box};
+async function load(){try{const [pr,ar]=await Promise.all([fetch('/api/proof/'+encodeURIComponent(id)),fetch('/api/receipt/'+encodeURIComponent(id))]);const p=await pr.json(),a=ar.ok?await ar.json():null;if(!pr.ok)throw Error(p.error||'Receipt unavailable');const d=p.proof||{},symbol=String(d.m||'').split(':').pop()||'Paper trade';state.className='status '+(a?.verified?'ok':'pending');state.textContent=a?.verified?'✓ Receipt included in a confirmed Ink batch':a?.batch?'Batch located · awaiting on chain confirmation':'Receipt signature valid · awaiting hourly batch';const grid=document.createElement('div');grid.className='grid';grid.append(cell('Receipt ID',p.id),cell('Market',symbol),cell('Side',d.side||'Paper result'),cell('Leverage',d.lev?d.lev+'x':'—'),cell('Result',d.roe==null?'—':Number(d.roe).toFixed(2)+'%'),cell('Alias',d.who||'Anonymous trader'),cell('Network',a?.network||'Pending'),cell('Batch',a?.batch??'Pending'));details.replaceChildren(grid);const hashLabel=document.createElement('p');hashLabel.textContent='Receipt hash';const hash=document.createElement('div');hash.className='hash';hash.textContent=a?.receiptHash||'Not available';details.append(hashLabel,hash);if(a?.transaction&&a.explorer){const link=document.createElement('a');link.href=a.explorer+'/tx/'+encodeURIComponent(a.transaction);link.target='_blank';link.rel='noopener noreferrer';link.textContent='View Ink anchor transaction ↗';link.className='anchorLink';details.append(link)}const share=document.querySelector('#share');share.href='https://x.com/intent/tweet?text='+encodeURIComponent('Paper trade receipt verified on Ink Liquid with an Ink batch commitment. Paper trading only.');share.hidden=false}catch(e){state.className='status pending';state.textContent='Receipt unavailable';details.textContent=e instanceof SyntaxError||e instanceof TypeError||!e.message?'This receipt could not be loaded. Please try again in a minute.':e.message}}
+load();
+</script></body></html>

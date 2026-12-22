@@ -1,0 +1,20 @@
+{
+  "name": "inkliquid",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/preview.mjs",
+    "test": "node --test scripts/*.test.mjs",
+    "build:terminal": "node scripts/build-terminal.mjs",
+    "build:server": "node scripts/build-server.mjs",
+    "build:contract": "node scripts/build-contract.mjs"
+  },
+  "dependencies": {
+    "@simplewebauthn/browser": "^14.2.0",
+    "@simplewebauthn/server": "^14.2.0",
+    "viem": "^2.58.15"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
