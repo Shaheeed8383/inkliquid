@@ -924,32 +924,14 @@ to{opacity:1;transform:none}
 @media(max-width:380px){:is(html,#sl) #mobileMarketPicker{min-width:0}
 :is(html,#sl) #mobileMarketPicker small{letter-spacing:.02em}
 }
-/* Shadow Zone and the sound switch */
-:is(html,#sl) #tr #zoneCard{--z:158,112,255;display:grid;gap:9px;padding:12px;border:1px solid rgba(var(--z),.24);border-radius:12px;background:radial-gradient(130% 120% at 0 0,rgba(var(--z),.13),transparent 62%),#0c0a11;transition:border-color .3s,background .3s}
-:is(html,#sl) #tr #zoneCard[data-level="1"]{--z:231,194,122}
-:is(html,#sl) #tr #zoneCard[data-level="2"]{--z:240,160,110}
-:is(html,#sl) #tr #zoneCard:is([data-level="3"],[data-level="4"]){--z:255,96,116}
-:is(html,#sl) #zoneCard .zoneHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
-:is(html,#sl) #zoneCard .zoneHead>b{font:500 13px Inter,Arial,sans-serif;color:var(--ink)}
-:is(html,#sl) #zoneCard .zoneHead>div{display:flex;padding:2px;border-radius:99px;background:#ffffff0d}
-:is(html,#sl) #tr #zoneCard .zoneHead button{min-height:28px;height:28px;padding:0 11px;border:0;border-radius:99px;background:none;color:var(--mute);font:12px Inter,Arial,sans-serif;box-shadow:none;cursor:pointer}
-:is(html,#sl) #tr #zoneCard .zoneHead button[aria-pressed=true]{background:rgba(var(--z),.2);color:var(--ink)}
-:is(html,#sl) #zoneCard .zoneBody{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:center;min-height:62px}
-:is(html,#sl) #zoneMask{position:relative;display:block;width:54px;height:54px;filter:drop-shadow(0 0 10px rgba(var(--z),.4))}
-:is(html,#sl) #zoneMask svg{position:absolute;inset:0}
-:is(html,#sl) #zoneMask [data-c]{fill:none;stroke:#fff;stroke-width:1.7;stroke-linejoin:bevel;stroke-dasharray:90;stroke-dashoffset:90;opacity:0;transition:stroke-dashoffset .45s ease-out,opacity .2s}
-:is(html,#sl) #zoneCard:is([data-level="1"],[data-level="2"],[data-level="3"],[data-level="4"]) [data-c="1"],:is(html,#sl) #zoneCard:is([data-level="2"],[data-level="3"],[data-level="4"]) [data-c="2"],:is(html,#sl) #zoneCard:is([data-level="3"],[data-level="4"]) [data-c="3"],:is(html,#sl) #zoneCard[data-level="4"] [data-c="4"]{stroke-dashoffset:0;opacity:.92}
-:is(html,#sl) #zoneSay{margin:0;color:#c9c2d6;font:13px/1.4 Inter,Arial,sans-serif}
-:is(html,#sl) #zoneSay b{display:block;margin-bottom:1px;color:rgb(var(--z));font:500 24px/1.1 "JetBrains Mono",Consolas,monospace;letter-spacing:-.03em}
-:is(html,#sl) #zoneNote{display:block;min-height:32px;color:var(--mute);font:11.5px/1.4 Inter,Arial,sans-serif}
-:is(html,#sl) #zoneCard.wait .zoneBody{opacity:.65}
+/* Sound switch */
 :is(html,#sl) #center #tools #soundBtn:not([hidden]){display:grid;place-items:center;flex:none;width:34px;padding:0}
 :is(html,#sl) #soundBtn svg{width:18px;height:18px}
 :is(html,#sl) #center #tools #soundBtn[aria-pressed=true]{color:#9e70ff}
 :is(html,#sl) #soundBtn[aria-pressed=false] .sOn,:is(html,#sl) #soundBtn[aria-pressed=true] .sOff{display:none}
-@media(max-width:767px){:is(html,#sl) #tr #zoneCard .zoneHead button{min-height:36px;height:36px;padding:0 14px}
+@media(max-width:767px){
 }
-@media(prefers-reduced-motion:reduce){:is(html,#sl) #zoneMask [data-c],:is(html,#sl) #tr #zoneCard{transition:none}
+@media(prefers-reduced-motion:reduce){
 }
 /* The order button stays in reach while the panel scrolls */
 @media(min-width:768px){:is(html,#sl) body #tr .tradeDock{position:sticky;bottom:-18px;margin-bottom:-18px;z-index:6;padding:14px 0 18px;background:linear-gradient(#0000,var(--bg) 14px)!important}
@@ -1018,7 +1000,7 @@ to{opacity:1;transform:none}
 :is(html,#sl) #mobileMarketPicker small{font-size:10px!important;letter-spacing:0!important}
 }
 @media(min-width:768px){:is(html,#sl) body #feedWarning{top:182px!important;bottom:auto!important;left:16px!important;right:auto!important;width:auto!important;max-width:min(560px,calc(100vw - 32px));padding:11px 20px!important;border:1px solid #ff8d9c55!important;border-radius:99px!important;transform:none!important;pointer-events:none!important}
-:is(html,#sl) body #pos #tbl button,:is(html,#sl) body .zoneHead button{min-height:34px!important}
+:is(html,#sl) body #pos #tbl button{min-height:34px!important}
 }
 /* Small phones: the account button and chart tools stay on screen */
 @media(max-width:767px){:is(html,#sl) body #mobileMarketPicker small{text-transform:none!important}

@@ -115,19 +115,6 @@ test('Homepage glass uses honest maths and the trader count stays off the page',
  assert.match(home,/Example move, not a live trade/);assert.doesNotMatch(home,/totalTraders|Total traders/)
 })
 
-test('Shadow Zone counts real outcomes correctly',()=>{
- const src=readFileSync('src/shadow-zone.js','utf8').split('async function zoneLoad')[0]
- const {zoneStats,zoneOdds,zonePct}=new Function('store','return (()=>{'+src+';return {zoneStats,zoneOdds,zonePct}})()')({})
- // Flat at 100, with one candle in 48 dropping 2% and one rising 1%.
- const rows=Array.from({length:48},(_,i)=>({t:i*3e5,o:100,c:100,h:i===20?101:100,l:i===30?98:100}))
- const s=zoneStats(rows,12);assert.equal(s.n,37)
- assert.equal(zoneOdds(s,1,.01),12/37);assert.equal(zoneOdds(s,1,.02),12/37);assert.equal(zoneOdds(s,1,.021),0)
- assert.equal(zoneOdds(s,-1,.01),12/37);assert.equal(zoneOdds(s,-1,.02),0)
- // A gap in the prices is skipped, never filled in.
- const gap=rows.map((r,i)=>i<24?r:{...r,t:r.t+36e5});assert.equal(zoneStats(gap,12).n,26)
- assert.equal(zonePct(0),'0%');assert.equal(zonePct(.004),'Under 1%');assert.equal(zonePct(.996),'99%');assert.equal(zonePct(1),'100%')
-})
-
 test('Sound is off until the visitor turns it on, on both pages',async()=>{
  const src=readFileSync('public/assets/sound.js','utf8'),home=readFileSync('public/index.html','utf8')
  assert.match(src,/live = localStorage\.getItem\(KEY\) === '1'/);assert.match(src,/if \(!live \|\| document\.hidden/)

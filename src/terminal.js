@@ -597,7 +597,7 @@ if(LC){
     toggle(store[id]??(id!=='sma50'));
     $(id).onclick=()=>{store[id]=$(id).getAttribute('aria-pressed')!=='true';toggle(store[id]);save()}
   }
-  glowMount();zoneMount();
+  glowMount();
   $('fit').onclick=()=>{cs.priceScale().applyOptions({autoScale:true});chart.timeScale().fitContent()};
   const marks=new Map();let drawn=[],drawing=false;
   function arm(on){drawing=on;$('level').textContent=on?'Tap the chart':'Mark a price';$('level').setAttribute('aria-pressed',String(on))}
@@ -835,7 +835,7 @@ function calc(){
   const t=ticket();if(!t){if(feedIsStale){go.disabled=true;go.textContent='Price feed paused'}return} syncChartDraft(t);
   const signature=[cur,side,t.col,t.lev,levMax,t.entry,t.liq,t.isLim,t.lim,t.marketable,t.fee,t.tp,t.sl,t.err,busy,a?.bal,go.disabled,feedIsStale].join('|');
   if(calc.signature===signature)return;
-  calc.signature=signature;zonePaint(t);
+  calc.signature=signature;
   $('sSz').textContent=usd(t.col*t.lev);$('sEn').textContent=fmtP(t.entry)+(t.isLim&&!t.marketable?' (limit)':' (est.)');$('sLq').textContent=fmtP(t.liq);
   $('sDs').textContent=(100/t.lev).toFixed(3)+'%';$('sMx').textContent=usd(t.col*MAXWIN);$('sFee').textContent=usd(t.fee);
   const riskMove=Math.abs(t.liq-t.entry),riskPct=(riskMove/t.entry*100),riskDigits=riskPct<1?2:1;

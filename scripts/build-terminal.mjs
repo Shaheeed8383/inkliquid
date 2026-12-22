@@ -6,7 +6,7 @@ import {transformSync} from 'esbuild';
  writeFileSync('public/assets/mask.js','// Made from src/fx.js by scripts/build-terminal.mjs. Change it there.\n'+transformSync(fx.slice(from,to)+'\nexport{maskSvg,maskTone,maskImage};',{minify:true,format:'esm',target:'es2022'}).code)}
 const main=readFileSync('src/terminal.js','utf8');
 if(main.split('/*@fx*/').length!==2)throw Error('Effects marker missing');
-const source=main.replace('/*@fx*/',()=>['fx','mask-rank','chart-lines','galaxy','command','shadow-zone'].map(f=>readFileSync(`src/${f}.js`,'utf8')).join('\n')).replace('sound.js?v=0',()=>'sound.js?v='+createHash('sha256').update(readFileSync('public/assets/sound.js')).digest('hex').slice(0,10));
+const source=main.replace('/*@fx*/',()=>['fx','mask-rank','chart-lines','galaxy','command','sound-switch'].map(f=>readFileSync(`src/${f}.js`,'utf8')).join('\n')).replace('sound.js?v=0',()=>'sound.js?v='+createHash('sha256').update(readFileSync('public/assets/sound.js')).digest('hex').slice(0,10));
 const code=transformSync(source,{minify:true,target:'es2022',legalComments:'none'}).code;
 const name='terminal-'+createHash('sha256').update(code).digest('hex').slice(0,16)+'.js';
 for(const f of readdirSync('public/assets'))if(/^terminal-[a-f0-9]+\.js$/.test(f))unlinkSync('public/assets/'+f);
