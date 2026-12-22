@@ -4,7 +4,7 @@ import worker from '../cloudflare/worker.mjs';
 
 const assets={async fetch(req){
   const path=new URL(req.url).pathname;
-  if(['/','/index.html','/terminal.html','/admin-metrics.html','/stats.html','/about.html'].includes(path))return new Response(`page:${path}`,{headers:{'content-type':'text/html; charset=utf-8'}});
+  if(['/','/index.html','/terminal.html','/admin-metrics.html','/stats.html','/about.html','/feedback.html'].includes(path))return new Response(`page:${path}`,{headers:{'content-type':'text/html; charset=utf-8'}});
   if(path==='/receipt.html')return new Response('<title>Receipt __RECEIPT_ID__</title><meta property="og:url" content="__RECEIPT_URL__">');
   return new Response('Not found',{status:404});
 }};

@@ -13,6 +13,7 @@ export default {
      if(url.pathname==='/admin/metrics'&&['GET','HEAD'].includes(req.method)){return env.ASSETS.fetch(new Request(new URL('/admin-metrics.html',url),req))}
      if(url.pathname==='/stats'&&['GET','HEAD'].includes(req.method)){return env.ASSETS.fetch(new Request(new URL('/stats.html',url),req))}
      if(url.pathname==='/about'&&['GET','HEAD'].includes(req.method)){return env.ASSETS.fetch(new Request(new URL('/about.html',url),req))}
+     if(url.pathname==='/feedback'&&['GET','HEAD'].includes(req.method)){return env.ASSETS.fetch(new Request(new URL('/feedback.html',url),req))}
      const asset=await env.ASSETS.fetch(req);
      if(asset.status!==404||!['GET','HEAD'].includes(req.method)||!req.headers.get('accept')?.includes('text/html')||/\.[a-z0-9]{1,8}$/i.test(url.pathname))return asset;
      const route=url.pathname.replace(/\/+$/,'')||'/';

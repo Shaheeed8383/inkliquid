@@ -1394,8 +1394,8 @@ async function paintBoard(){
 
 /* ---------- legal ---------- */
 document.addEventListener('click',e=>{const l=e.target.closest('.lglink');if(!l)return;e.preventDefault();qa('.modal.open').forEach(m=>m.classList.remove('open'));
-  const em=(window.SL_CONFIG||{}).supportEmail;$('legalMail').textContent=em?' at '+em:' through our official social account';openModal('mLegal')});
-if(location.hash==='#legal')setTimeout(()=>{$('legalMail').textContent=(window.SL_CONFIG||{}).supportEmail?' at '+window.SL_CONFIG.supportEmail:' through our official social account';openModal('mLegal')},300);
+  openModal('mLegal')});
+if(location.hash==='#legal')setTimeout(()=>openModal('mLegal'),300);
 
 /* ---------- nebula art (procedural, stippled) ---------- */
 function mkNoise(seed){let s=(seed*2654435761)>>>0||1;const r=()=>(s=(s*1664525+1013904223)>>>0)/4294967296;

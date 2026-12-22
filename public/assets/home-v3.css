@@ -296,3 +296,4 @@ h1 em,h2 em,.closing em{font-style:normal;color:var(--dye)}
 .heroArt .receiptTop{grid-column:1/-1;padding:0;border:0}.heroArt .receiptMarket{justify-content:flex-start;align-items:baseline;gap:9px;padding:0}.heroArt .receiptMeta{padding:0}.heroArt .receiptMeta span,.heroArt .receiptRoot{display:none}
 @media(min-width:761px){.whoBox{margin-top:50px}}
 @media(max-width:760px){.heroArt{padding-bottom:30px}.heroArt .receipt{left:10px;right:10px;bottom:0}}
+.footerLinks{display:flex;gap:22px;font-size:13px}.footerLinks a{padding:10px 0;color:var(--muted);white-space:nowrap}.footerLinks a:hover{color:var(--text)}.footerLinks a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}

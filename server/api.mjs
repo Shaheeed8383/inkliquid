@@ -1,4 +1,5 @@
 import {shadowRoute} from './shadow.mjs';
+import {feedbackRoute} from './feedback.mjs';
 // Ink Liquid server API .
 // Every trade for a logged-in player is priced here from Hyperliquid, never by the browser,
 // so leaderboard results can't be faked from the client.
@@ -687,6 +688,7 @@ export default async (req) => {
       const response=await shadowRoute(req,store);
       return response;
     }
+    if(path==='feedback')return await feedbackRoute(req,store);
     await loadSecret();
     if(path==='admin/metrics')return req.method==='GET'?await adminMetrics(req):new Response(null,{status:405,headers:{allow:'GET'}});
     if(path==='public/stats')return req.method==='GET'?await publicStats():new Response(null,{status:405,headers:{allow:'GET'}});
