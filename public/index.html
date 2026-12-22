@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Ink Liquid · Private paper trading"><meta name="twitter:description" content="Free paper trading on live markets, with private daily aliases and receipt proofs."><meta name="twitter:image" content="https://inkliquid.pages.dev/og-ink.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/assets/home-v3.css?v=85e1a8845a">
+<link rel="stylesheet" href="/assets/home-v3.css?v=b51c88f828">
 </head>
 <body>
 <div class="shell">
@@ -28,10 +28,9 @@
 <main>
 <section class="hero" aria-labelledby="heroTitle">
   <div class="heroCopy">
-    <div class="eyebrow">Private paper trading desk</div>
     <h1 id="heroTitle">Enter the shadow.<br><em>Sealed in Ink.</em></h1>
-    <p class="heroLead">Free paper trading on 370+ live markets. Private by default, with proof on Ink.</p>
-    <div class="heroActions"><a class="button buttonPrimary" href="/terminal">Enter the terminal <span aria-hidden="true">→</span></a><a class="button buttonOutline" data-demo href="/terminal?open=markets&amp;symbol=ETH-USD">Try a demo trade</a></div>
+    <p class="heroLead">Trade crypto, stocks and gold at live prices with $10,000 of pretend money. Other traders see a mask, never your name.</p>
+    <div class="heroActions"><a class="button buttonPrimary" href="/terminal">Open the terminal <span aria-hidden="true">→</span></a><a class="button buttonOutline" data-demo href="/terminal?open=markets&amp;symbol=ETH-USD">Look around first</a></div>
     <div class="liveStrip"></div>
   </div>
   <div class="heroSide">
@@ -49,65 +48,57 @@
   </div>
 </section>
 
-<section class="stats" id="platformStats" aria-label="Ink Liquid platform numbers">
-  <div class="stat"><strong>370+</strong><span>Markets</span></div>
-  <div class="stat"><strong>0</strong><span>Emails needed</span></div>
-  <div class="stat"><strong data-stat="receiptsAnchored">—</strong><span>Receipts anchored</span></div>
-  <div class="stat"><strong>$0</strong><span>To begin, always</span></div>
+<section class="movers section" aria-labelledby="moversTitle" hidden>
+  <div class="plainHead"><h2 id="moversTitle">Moving today</h2><a href="/terminal?open=markets">All markets</a></div>
+  <div class="moversGrid"></div>
 </section>
 
 <section class="desk section" aria-labelledby="deskTitle">
-  <div class="centerIntro"><span class="sectionLabel">The desk</span><h2 id="deskTitle">A professional terminal,<br><em>with nothing at stake.</em></h2><p>This chart is live. Press Long or Short and watch your practice profit move. No account needed.</p></div>
+  <div class="plainHead"><div><h2 id="deskTitle">Try one trade, right here</h2><p>The chart is live and the $1,000 isn’t. Pick a side and see how you do. You don’t need an account.</p></div></div>
   <div class="terminalShot" id="demo" role="region" aria-label="Try a practice trade on live prices"><p class="demoWait">Loading live prices… <a href="/terminal?open=markets">Open the terminal</a></p></div>
 </section>
 
 <section class="glass section" id="glass" aria-labelledby="glassTitle">
-  <div class="glassCopy"><span class="sectionLabel">Feel the risk</span><h2 id="glassTitle">What does 100×<br><em>feel like?</em></h2><p>You put in $1,000. BTC slips by just 1%. Press the button and see what happens.</p>
+  <div class="glassCopy"><h2 id="glassTitle">What 100× really means</h2><p>You put in $1,000 and BTC slips by 1%. That’s all it takes. Better to find out here than with your savings.</p>
     <div class="glassLevs" role="group" aria-label="Leverage"><button type="button" data-lev="100" aria-pressed="true">100×</button><button type="button" data-lev="20" aria-pressed="false">20×</button><button type="button" data-lev="5" aria-pressed="false">5×</button></div>
     <button type="button" class="button buttonPrimary" data-go>Break the glass</button><p class="glassSay" role="status"></p><p class="glassReal" hidden></p></div>
   <div class="glassStage"><canvas aria-hidden="true"></canvas><div class="glassNums"><span>BTC <b data-price></b><i data-move>−0.00%</i></span><strong data-loss>$0</strong></div><small>Example move, not a live trade</small></div>
 </section>
 
-<section class="features section" aria-label="Ink Liquid features">
-  <article class="feature"><span class="roman">I.</span><h3>Daily identity</h3><p>A fresh codename every day for a clean slate.</p></article>
-  <article class="feature"><span class="roman">II.</span><h3>Live market data</h3><p>Practice on market prices with virtual funds.</p></article>
-  <article class="feature"><span class="roman">III.</span><h3>Trading challenges</h3><p>Go head-to-head in free paper practice.</p></article>
-  <article class="feature"><span class="roman">IV.</span><h3>Private by default</h3><p>Your trades stay private. Share only the receipts you choose.</p></article>
+<section class="seen section" aria-labelledby="seenTitle">
+  <div class="plainHead"><div><h2 id="seenTitle">What other people see</h2><p>While a trade is open, others only know that it exists. Once you close it, anyone you show it to can check that you didn’t change your story.</p></div></div>
+  <div class="seenPair">
+    <figure><figcaption>While it’s open</figcaption><dl><div><dt>Trader</dt><dd>Lunar Echo</dd></div><div><dt>Market</dt><dd><i class="bar" style="--w:74px"></i><span class="srOnly">Hidden</span></dd></div><div><dt>Side</dt><dd><i class="bar" style="--w:46px"></i><span class="srOnly">Hidden</span></dd></div><div><dt>Entry</dt><dd><i class="bar" style="--w:88px"></i><span class="srOnly">Hidden</span></dd></div><div><dt>Fingerprint</dt><dd class="mono">9d97b12d3d</dd></div></dl></figure>
+    <figure><figcaption>After you close it</figcaption><dl><div><dt>Trader</dt><dd>Lunar Echo</dd></div><div><dt>Market</dt><dd>ETH-USD</dd></div><div><dt>Side</dt><dd>Long, 20×</dd></div><div><dt>Entry and exit</dt><dd class="mono">1,472.50 → 1,503.42</dd></div><div><dt>Fingerprint</dt><dd class="mono">9d97b12d3d <span class="match">matches</span></dd></div></dl></figure>
+  </div><p class="fine">Example receipt.</p>
 </section>
 
 <section class="whyInk section" aria-labelledby="inkTitle">
-  <div class="whyHead"><div><span class="sectionLabel">Why Ink</span><h2 id="inkTitle">Fast chain.<br><em>Quiet trades.</em></h2></div>
+  <div class="whyHead"><div><h2 id="inkTitle">Where Ink comes in</h2>
+    <p>Once an hour we roll every new receipt into one fingerprint and write it to Ink’s test network. If anyone changed a result after that, it would no longer match. That includes us.</p>
+    <p>Your trades never go on the chain, only that fingerprint. Ink adds a block about every second, and each drop here is a real one landing.</p>
+    <p class="fine">Ink was started by Kraken. We’re a separate project and don’t work for either of them.</p></div>
   <figure class="inkWell"><canvas aria-hidden="true"></canvas><figcaption><strong></strong><small>Ink makes a new block every second</small></figcaption></figure></div>
-  <div class="inkCards">
-    <article><strong>One second</strong><p>Ink makes a new block every second, so each batch of receipts is recorded fast.</p></article>
-    <article><strong>Built by Kraken's team</strong><p>Ink comes from the people behind Kraken. We are independent and not part of either.</p></article>
-    <article><strong>Ethereum underneath</strong><p>Ink is a layer 2 on Ethereum and part of the Superchain.</p></article>
-    <article><strong>Only fingerprints</strong><p>Your trades stay on our desk. At most one code an hour goes to Ink's test network.</p></article>
+</section>
+
+<section class="ask section" aria-labelledby="askTitle">
+  <h2 id="askTitle">Fair questions</h2>
+  <div class="askList">
+    <details open><summary>Is any of this real money?</summary><p>No. You get $10,000 of pretend money, and everyone goes back to $10,000 at midnight in New York. There’s no way to deposit, so there’s nothing to lose.</p></details>
+    <details><summary>Why do I get codes instead of a password?</summary><p>Because we don’t ask for your email. The access key logs you in, and the recovery key gets you back in if you lose it. Save both. If you lose both, we can’t recover the account.</p></details>
+    <details><summary>Will I trade this well with real money?</summary><p>Probably not at first. Here your order always fills at the live price. Real markets slip, charge funding and make your hands shake.</p></details>
+    <details><summary>Something’s broken. Who do I tell?</summary><p>Us, please. <a href="/feedback">Leave a note</a> and say what you were doing when it happened.</p></details>
   </div>
 </section>
 
-<section class="how section" aria-labelledby="howTitle">
-  <div class="howInner"><div class="howTitle"><span class="sectionLabel">How it works</span><h2 id="howTitle">Three steps.<br><em>No deposit.</em></h2></div>
-    <div class="steps">
-      <article class="step"><span>01</span><div><h3>Access your desk</h3><p>Sign in with your Shadow Key. Keep your access and recovery codes private.</p></div></article>
-      <article class="step"><span>02</span><div><h3>Practice a trade</h3><p>Use virtual funds to explore markets, set collateral and choose leverage.</p></div></article>
-      <article class="step"><span>03</span><div><h3>Verify your receipt</h3><p>Check a closed-trade receipt against an hourly batch root on Ink Sepolia.</p></div></article>
-    </div>
-  </div>
-</section>
-
-<section class="closing section"><h2>Your first trade takes<br><em>under a minute.</em></h2><a class="button buttonPrimary" href="/terminal">Enter the terminal <span aria-hidden="true">→</span></a></section>
+<section class="closing section"><a class="button buttonPrimary" href="/terminal">Open the terminal <span aria-hidden="true">→</span></a></section>
 </main>
 <footer class="footer"><a class="footerBrand" href="/">INK LIQUID</a><nav class="footerLinks" aria-label="Help"><a href="/feedback">Feedback</a><a href="/terminal#legal">Terms &amp; Privacy</a></nav><p>Paper trading only. No real money. Independent project, not affiliated with Ink or Kraken.</p></footer>
 </div>
 <script>
-fetch('/api/public/stats',{headers:{accept:'application/json'}}).then(response=>{if(!response.ok)throw new Error('Stats unavailable');return response.json()}).then(data=>{
-  if(!Number.isFinite(Number(data.receiptsAnchored)))throw new Error('Stats incomplete');
-  document.querySelector('[data-stat="receiptsAnchored"]').textContent=Number(data.receiptsAnchored).toLocaleString();
-  document.querySelector('#platformStats').hidden=false;
-}).catch(()=>{document.querySelector('#platformStats').hidden=true});
 import('/assets/home-fx.js?v=b7c6b0cbe1').catch(()=>{});
 import('/assets/home-ink.js?v=802137a972').catch(()=>{});
+import('/assets/home-movers.js?v=a5242bc5ce').catch(()=>{});
 </script>
 </body>
 </html>

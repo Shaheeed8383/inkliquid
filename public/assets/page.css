@@ -29,3 +29,6 @@ body{background:radial-gradient(ellipse 60% 520px at 82% 0,#7132f53d,transparent
 h1{font-weight:600;font-size:clamp(40px,5.8vw,68px);line-height:1.04}h1 em{font-style:normal}h2,.status{font-weight:600;letter-spacing:-.025em}.metric strong{font-weight:600;font-size:42px;letter-spacing:-.04em}
 .cards article,.metric,.anchors,.card{border-color:#2c2838;border-radius:22px;background:#131119}
 .links .main,.links a.main{background:var(--dye);border-color:var(--dye);color:#0b0713;font-weight:600}
+
+/* Plain pass: no label above the title, one colour, calmer size */
+.eyebrow{display:none}h1{margin-top:0;font-size:clamp(34px,4.2vw,52px)}h1 em{color:inherit}main{padding-top:clamp(38px,6vw,72px)}
