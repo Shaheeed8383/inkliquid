@@ -13,3 +13,8 @@ test('No file, name or picture list mentions another project', () => {
     for (const w of words) assert.ok(!text.toLowerCase().includes(w), f + ' contains ' + w);
   }
 });
+
+test('No leftover merge marks in the published files',async()=>{
+ const {readdirSync,readFileSync}=await import('node:fs');
+ for(const f of readdirSync('public'))if(/\.(html|js|css|txt)$/.test(f))assert.doesNotMatch(readFileSync('public/'+f,'utf8'),/^(<{7}|>{7}) /m,f);
+});

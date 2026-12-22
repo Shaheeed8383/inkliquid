@@ -1,7 +1,7 @@
 // "Who are you in the shadow?" A visitor's name becomes a mask, the mask stamps their demo trade,
 // and both go on a card they can save. The name never leaves this page: it is not sent or stored.
 import { maskSvg, maskTone, maskImage } from '/assets/mask.js?v=69a8667a9e';
-const SITE = 'inkliquid.pages.dev', FIG = { w: 1536, h: 1024 };
+const SITE = 'inkliquid.xyz', FIG = { w: 1536, h: 1024 };
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 export const cleanName = s => String(s).normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 18);
 const money = v => (v < 0 ? '−' : '+') + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
