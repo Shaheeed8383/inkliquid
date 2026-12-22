@@ -237,7 +237,7 @@ function streams() {
     el: cv, slow: light, draw(t, dt) {
       if (!market.rows.length) return;
       fit(); shown = Math.min(1, shown + dt * .6);
-      g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter'; g.lineCap = 'butt';
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, g.canvas.width, g.canvas.height); g.restore(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'butt';
       const rows = market.rows, amp = phone ? 34 : 56;
       rows.forEach((row, i) => {
         const rgb = row.chg >= 0 ? '112,226,178' : '244,122,132', mid = H * (.17 + .68 * (i + .5) / rows.length);

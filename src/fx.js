@@ -86,7 +86,8 @@ function glowFrame(now){
  const ts=chart.timeScale(),host=$('chart'),w=ts.width(),h=host.clientHeight-ts.height(),r=Math.min(devicePixelRatio||1,2);
  if(w<40||h<40)return;
  if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r);cv.style.width=w+'px';cv.style.height=h+'px'}
- g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
+ // Wipe every pixel first. At screen zooms like 125% the last column is only partly inside w, and light would pile up there.
+ g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.setTransform(r,0,0,r,0,0);
  const n=candles.length;if(!n||loadedFor!==cur+'|'+iv)return;
  const end=candles[n-1],hx=ts.timeToCoordinate(T(end)),target=cs.priceToCoordinate(end.c);
  if(hx==null||target==null){glow.y=null;return}
