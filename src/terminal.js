@@ -597,7 +597,7 @@ if(LC){
     toggle(store[id]??(id!=='sma50'));
     $(id).onclick=()=>{store[id]=$(id).getAttribute('aria-pressed')!=='true';toggle(store[id]);save()}
   }
-  glowMount();
+  glowMount();priceZoomMount();
   $('fit').onclick=()=>{cs.priceScale().applyOptions({autoScale:true});chart.timeScale().fitContent()};
   const marks=new Map();let drawn=[],drawing=false;
   function arm(on){drawing=on;$('level').textContent=on?'Tap the chart':'Mark a price';$('level').setAttribute('aria-pressed',String(on))}

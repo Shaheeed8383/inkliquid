@@ -116,3 +116,29 @@ function pullKey(e){
   d.h.price=+pullClamp(d.h,next).toFixed(dp(next));el.handle=d.h;pullPaint(el);pullShow(d.h);
  }else if(pull.drag?.key&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();e.stopPropagation();const d=pullDrop();e.key==='Enter'?pullSave(d.h,d.h.price):pullSync()}
 }
+
+/* Scrolling on the price scale stretches or squeezes prices around the pointer. The chart library only
+   zooms time with the wheel, so for one frame we hand it the wanted range, then hold that range.
+   Double-click the scale, press Fit or change market to go back to automatic. */
+const priceZoom={want:null,dy:0,y:0,busy:false};
+function priceZoomMount(){
+ const host=$('chart'),auto=keep=>original=>priceZoom.want?(keep?{priceRange:{minValue:priceZoom.want[0],maxValue:priceZoom.want[1]}}:null):original();
+ const apply=()=>{cs.applyOptions({autoscaleInfoProvider:auto(true)});es.applyOptions({autoscaleInfoProvider:auto(false)});sma.applyOptions({autoscaleInfoProvider:auto(false)})};
+ const step=()=>{
+  const h=host.clientHeight-chart.timeScale().height(),m=cs.priceScale().options().scaleMargins,top=cs.coordinateToPrice(h*m.top),low=cs.coordinateToPrice(h*(1-m.bottom)),at=cs.coordinateToPrice(priceZoom.y);
+  const k=Math.exp(Math.max(-1,Math.min(1,priceZoom.dy*.0013)));priceZoom.dy=0;
+  const lo=at-(at-low)*k,hi=at+(top-at)*k,span=(hi-lo)/at;
+  // Stop before the view gets too flat, too tight or below zero.
+  if(![lo,hi].every(Number.isFinite)||!(at>0)||span<2e-5||(span>1.2&&k>1)||lo<=0&&k>1){priceZoom.busy=false;return}
+  priceZoom.busy=true;priceZoom.want=[lo,hi];apply();cs.priceScale().applyOptions({autoScale:true});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{cs.priceScale().applyOptions({autoScale:false});priceZoom.want=null;priceZoom.busy=false;glowWake();pullSync();if(priceZoom.dy)step()}));
+ };
+ host.addEventListener('wheel',e=>{
+  const b=host.getBoundingClientRect(),h=host.clientHeight-chart.timeScale().height(),y=e.clientY-b.top;
+  if(!candles.length||e.clientX-b.left<chart.timeScale().width()||y>h)return;
+  e.preventDefault();e.stopPropagation();
+  priceZoom.dy+=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1);priceZoom.y=y;
+  if(!priceZoom.busy)step();
+ },{passive:false,capture:true});
+ host.addEventListener('dblclick',()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{glowWake();pullSync()})));
+}
