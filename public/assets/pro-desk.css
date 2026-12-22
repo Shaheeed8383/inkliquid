@@ -1031,3 +1031,7 @@ html body #shadowInstant#shadowInstant#shadowInstant,html body .sheet .go.go.go:
 @media(max-width:767px){:is(html,#sl) .modal{backdrop-filter:none;background:radial-gradient(ellipse 80% 60% at 50% 45%,#2c1d4cb8,#040307d1 70%),#040307d9}}
 :is(html,#sl) :is(#chart,#bookDetails,#pos){contain:paint}
 :is(html,#sl) #list .row{content-visibility:auto;contain-intrinsic-size:auto 58px}
+
+/* Surprise rewards line on the leaderboard */
+:is(html,#sl) .lbGift{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:12px 15px;border:1px solid #9e70ff52;border-radius:16px;background:radial-gradient(120% 160% at 0 0,#7132f547,transparent 62%),#120e1c;color:#d3cbe3;font:14px/1.45 Inter,Arial,sans-serif}
+:is(html,#sl) .lbGift svg{flex:none;color:#b893ff}:is(html,#sl) .lbGift b{color:#f2ecff;font-weight:600}:is(html,#sl) .lbGift a{color:#b893ff;text-decoration:underline;text-underline-offset:3px}
