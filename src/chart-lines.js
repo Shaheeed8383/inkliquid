@@ -36,8 +36,10 @@ function pullSync(){
   if(pull.drag?.h.key===h.key){h.price=pull.drag.h.price;pull.drag.h=h}
   el.handle=h;pullPaint(el);
  }
- if(pull.els.size&&!pull.raf&&!document.hidden)pull.raf=requestAnimationFrame(pullFrame);
+ pullWake();
 }
+// The tags follow the chart while it can move, then rest.
+function pullWake(ms=500){pull.until=Math.max(pull.until||0,performance.now()+ms);if(pull.els.size&&!pull.raf&&!document.hidden)pull.raf=requestAnimationFrame(pullFrame)}
 function pullPaint(el){
  const h=el.handle,price=pull.saving.get(h.key)??h.price,word=h.kind==='tp'?'Take profit':'Stop loss',hide=document.body.classList.contains('stealth');
  el.classList.toggle('empty',!price);el.classList.toggle('draft',!!h.draft);el.classList.toggle('saving',pull.saving.has(h.key));
@@ -57,7 +59,7 @@ function pullFrame(){
   const t=`translate(${x}px,${at.toFixed(1)}px)`;if(el.style.transform!==t)el.style.transform=t;
   el.classList.toggle('off',Math.abs(at-y)>1);el.classList.toggle('above',y<at);
  }
- pull.raf=requestAnimationFrame(pullFrame);
+ if(pull.drag||performance.now()<pull.until)pull.raf=requestAnimationFrame(pullFrame);
 }
 function pullShow(h){
  const H=$('chart').clientHeight-chart.timeScale().height(),w=chart.timeScale().width(),y=cs.priceToCoordinate(h.price),e=cs.priceToCoordinate(h.entry);

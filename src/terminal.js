@@ -6,10 +6,11 @@ const $=id=>document.getElementById(id),qa=(s,r=document)=>[...r.querySelectorAl
 /*@fx*/
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dp=p=>p>=1000?1:p>=100?2:p>=1?4:p>=.01?5:7;
-const fmtP=p=>p==null||!isFinite(p)?'—':(+p).toLocaleString('en-US',{minimumFractionDigits:Math.min(2,dp(p)),maximumFractionDigits:dp(p)});
-const usd=v=>(v<0?'-$':'$')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const nfs=[],digits=(v,min,max)=>(nfs[min*32+max]??=new Intl.NumberFormat('en-US',{minimumFractionDigits:min,maximumFractionDigits:max})).format(v);// one formatter for each shape of number
+const fmtP=p=>p==null||!isFinite(p)?'—':digits(+p,Math.min(2,dp(p)),dp(p));
+const usd=v=>(v<0?'-$':'$')+digits(Math.abs(v),2,2);
 const sgnUsd=v=>(v>=0?'+':'')+usd(v);
-const pct=v=>(v>=0?'+':'')+v.toLocaleString('en-US',{maximumFractionDigits:v>-100&&Math.abs(v)<100?2:1})+'%';
+const pct=v=>(v>=0?'+':'')+digits(v,0,v>-100&&Math.abs(v)<100?2:1)+'%';
 const big=v=>v>=1e9?'$'+(v/1e9).toFixed(2)+'B':v>=1e6?'$'+(v/1e6).toFixed(1)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'K':'$'+Math.round(v);
 const szf=v=>v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e4?(v/1e3).toFixed(1)+'K':v>=100?v.toFixed(0):v>=1?v.toFixed(2):v.toFixed(4);
 const lx=l=>(Math.abs(l-Math.round(l))<.05?Math.round(l):(+l).toFixed(1))+'x';
@@ -379,6 +380,10 @@ function renderList(){
   const favs=store.fav||[],all=Object.keys(M).length;
   const L=mlist().filter(m=>(filt==='all'||(filt==='fav'?favs.includes(m.name):m.cat===filt))&&(!q||m.short.toLowerCase().includes(q)||(m.dex||'').includes(q)));
   $('mkCount').textContent=L.length===all?`${all} markets`:`${L.length} of ${all}`;$('q').placeholder=`Search ${all} markets`;
+  // Hundreds of rows are built only when the list can be seen: the first screenful at once, the rest a moment later.
+  if(getComputedStyle($('mk')).display==='none'){renderList.late=true;return}
+  renderList.late=false;
+  if(!renderList.all&&L.length>50){L.length=50;clearTimeout(renderList.more);renderList.more=setTimeout(()=>{renderList.all=true;renderList()},120)}
   const list=$('list'),existing=new Map(Array.from(list.querySelectorAll('.row[data-n]'),el=>[el.dataset.n,el]));
   const keep=new Set(L.map(m=>m.name));
   for(const [n,row] of existing)if(!keep.has(n)){quotesObserver?.unobserve(row);sparkSeen?.unobserve(row);visibleQuotes.delete(row);row.remove()}
@@ -412,6 +417,7 @@ function renderList(){
   $('tape').innerHTML=[0].map(()=>leaders.map(m=>{const c=chg(m);return `<span>${badgeHTML(m)}<b>${esc(m.short)}</b><span class="num" data-px="${esc(m.name)}" style="margin:0">${fmtP(m.px)}</span> <span class="num ${c>=0?'up':'dn'}" data-ch="${esc(m.name)}" style="margin:0 0 0 6px">${pct(c)}</span></span>`}).join('')).join('');
   hydrateBadges($('tape'));
 }
+new MutationObserver(()=>{if(renderList.late)renderList()}).observe(document.body,{attributes:true,attributeFilter:['class','data-v']});addEventListener('resize',()=>{if(renderList.late)renderList()});
 $('sort').onclick=e=>{const b=e.target.closest('[data-sort]');if(!b)return;sortBy=store.sort=b.dataset.sort;save();qa('#sort button').forEach(x=>x.classList.toggle('on',x===b));renderList()};
 qa('#sort button').forEach(x=>x.classList.toggle('on',x.dataset.sort===sortBy));
 $('list').onclick=e=>{const f=e.target.closest('[data-fav]');if(f){e.stopPropagation();const n=f.dataset.fav,L=store.fav=store.fav||[];L.includes(n)?L.splice(L.indexOf(n),1):L.push(n);save();renderList();return}const r=e.target.closest('.row');if(r){select(r.dataset.n);document.body.classList.remove('market-open');$('mobileMarketPicker').setAttribute('aria-expanded','false');if(innerWidth<=760)setView('trade')}};
@@ -538,7 +544,7 @@ const paintBookSoon=()=>{if(bookRaf||bookTimer)return;const wait=Math.max(0,250-
 function paintBook(){
   if(innerWidth<=760&&['markets','trade','pos'].includes(document.body.dataset.v)&&!$('center').classList.contains('bookView'))return;
   if(!book){$('asks').innerHTML=$('bids').innerHTML='<p class="empty">Loading…</p>';$('sprPx').textContent='—';$('sprPct').textContent='';return}
-  const N=bookRows(),step=bookLevel().step,show=v=>v.toLocaleString('en-US',{minimumFractionDigits:stepDigits(step),maximumFractionDigits:stepDigits(step)});
+  const N=bookRows(),step=bookLevel().step,places=Math.min(20,stepDigits(step)),show=v=>digits(v,places,places);
   const group=(levels,side)=>{const bins=new Map;for(const l of levels){const px=(side==='a'?Math.ceil(+l.px/step-1e-6):Math.floor(+l.px/step+1e-6))*step,key=px.toFixed(8),v=bins.get(key)||{px,sz:0};v.sz+=+l.sz;bins.set(key,v)}return [...bins.values()].sort((a,b)=>side==='a'?a.px-b.px:b.px-a.px).slice(0,N)};
   const asks=group(book[1],'a'),bids=group(book[0],'b');
   let ca=0,cb=0;const aT=asks.map(l=>ca+=+l.sz),bT=bids.map(l=>cb+=+l.sz),mx=Math.max(ca,cb)||1;
@@ -773,11 +779,15 @@ const rawPnl=(p,px)=>p.col*p.lev*(px/p.entry-1)*p.s;
 const pnlOf=p=>{const m=M[p.m];return m?Math.min(rawPnl(p,m.px),p.col*MAXWIN):0};
 const equity=a=>a.bal+a.pos.reduce((s,p)=>s+p.col+pnlOf(p),0)+a.ord.reduce((s,o)=>s+o.col+o.fee,0);
 let raf=0;
-function tick(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;
+// Prices can arrive 60 times a second. About ten repaints a second look the same and leave the page free to scroll.
+const TICK_GAP=innerWidth<=760?125:95;let tickAt=0,tickTimer=0;
+// The ticker strips are only on some layouts, so they are painted only while they show.
+const strips=new Set();if(typeof IntersectionObserver==='function'){const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?strips.add(e.target.id):strips.delete(e.target.id)));for(const id of ['pins','tape'])if($(id))io.observe($(id))}
+function tick(){if(raf||tickTimer)return;const wait=TICK_GAP-(performance.now()-tickAt);if(wait>4){tickTimer=setTimeout(()=>{tickTimer=0;tick()},wait);return}raf=requestAnimationFrame(()=>{raf=0;tickAt=performance.now();
   const welcome=heroOn();
   if(!welcome)visibleQuotes.forEach(paintQuote);
-  qa(welcome?'#hTick [data-px]':'#pins [data-px],#tape [data-px]').forEach(el=>{const m=M[el.dataset.px];if(m){const next=fmtP(m.px);if(el.closest('#tape')){if(el.textContent!==next)el.textContent=next}else updateQuote(el,next,m)}});
-  qa(welcome?'#hTick [data-ch]':'#pins [data-ch],#tape [data-ch]').forEach(el=>{const m=M[el.dataset.ch];if(m){const c=chg(m),next=pct(c);if(el.textContent===next&&el.classList.contains(c>=0?'up':'dn'))return;el.textContent=next;el.classList.toggle('up',c>=0);el.classList.toggle('dn',c<0)}});
+  if(welcome||strips.size)qa(welcome?'#hTick [data-px]':'#pins [data-px],#tape [data-px]').forEach(el=>{const m=M[el.dataset.px];if(m){const next=fmtP(m.px);if(el.closest('#tape')){if(el.textContent!==next)el.textContent=next}else updateQuote(el,next,m)}});
+  if(welcome||strips.size)qa(welcome?'#hTick [data-ch]':'#pins [data-ch],#tape [data-ch]').forEach(el=>{const m=M[el.dataset.ch];if(m){const c=chg(m),next=pct(c);if(el.textContent===next&&el.classList.contains(c>=0?'up':'dn'))return;el.textContent=next;el.classList.toggle('up',c>=0);el.classList.toggle('dn',c<0)}});
   hdr();const m=M[cur],l=candles[candles.length-1];
   if(m&&l&&l.c!==m.px&&loadedFor===cur+'|'+iv){l.c=m.px;l.h=Math.max(l.h,m.px);l.l=Math.min(l.l,m.px);updLast()}
   engine();syncLines();calc();renderTbl();paintDanger();if(duelCtx)paintDuelBar();{const a=A(),k=a?a.pos.map(p=>p.m).concat(a.ord.map(o=>o.m)).join():'';if(k!==tick.k){tick.k=k;resubBbo()}}if($('mPos').classList.contains('open'))paintManage();})}
@@ -821,8 +831,8 @@ function ticket(){
 }
 function calc(){
   const a=A(),LV=+$('lev').value,levMax=+$('lev').max||100;
-  if($('dockSummary'))$('dockSummary').textContent=LV+'× · '+(otype==='limit'?'Limit':'Market');
-  qa('[data-dock-side]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.dockSide===side)));if($('lev').dataset.painted!==`${LV}/${levMax}`){
+  const dock=LV+'|'+otype+'|'+side;if(calc.dock!==dock){calc.dock=dock;if($('dockSummary'))$('dockSummary').textContent=LV+'× · '+(otype==='limit'?'Limit':'Market');
+  qa('[data-dock-side]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.dockSide===side)))}if($('lev').dataset.painted!==`${LV}/${levMax}`){
     $('lev').dataset.painted=`${LV}/${levMax}`;
     $('titanWing').style.setProperty('--wing-scale',(.46+.54*(LV-1)/Math.max(1,levMax-1)).toFixed(5));
     $('lev').style.setProperty('--progress',((LV-1)/Math.max(1,levMax-1)*100)+'%');
@@ -1422,13 +1432,6 @@ function nebula(W,H,seed,cx){
   }
   g.putImageData(img,0,0);return c;
 }
-function paintNebulae(){
-  const bg=$('neb'),src=nebula(720,Math.round(720*innerHeight/innerWidth)||405,7,.62);
-  bg.width=src.width;bg.height=src.height;bg.getContext('2d').drawImage(src,0,0);bg.classList.add('on');
-  qa('canvas.bnr').forEach(cv=>{const s=nebula(260,65,+cv.dataset.seed,.55),g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(s,0,0,cv.width,cv.height);
-    const gr=g.createLinearGradient(0,0,0,cv.height);gr.addColorStop(.4,'rgba(23,21,29,0)');gr.addColorStop(1,'rgba(23,21,29,1)');g.fillStyle=gr;g.fillRect(0,0,cv.width,cv.height)});
-}
-setTimeout(paintNebulae,30);
 
 
 /* ---------- social: shared nav ---------- */

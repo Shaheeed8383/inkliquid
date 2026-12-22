@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://inkliquid.pages.dev/og-ink.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Ink Liquid · Private paper trading"><meta name="twitter:description" content="Free paper trading on live markets, with private daily aliases and receipt proofs."><meta name="twitter:image" content="https://inkliquid.pages.dev/og-ink.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/assets/home-v3.css?v=85e1a8845a">
 </head>
 <body>
@@ -107,7 +107,7 @@ fetch('/api/public/stats',{headers:{accept:'application/json'}}).then(response=>
   document.querySelector('#platformStats').hidden=false;
 }).catch(()=>{document.querySelector('#platformStats').hidden=true});
 import('/assets/home-fx.js?v=b7c6b0cbe1').catch(()=>{});
-import('/assets/home-ink.js?v=ad9c05e4e6').catch(()=>{});
+import('/assets/home-ink.js?v=802137a972').catch(()=>{});
 </script>
 </body>
 </html>

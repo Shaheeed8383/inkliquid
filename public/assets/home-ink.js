@@ -7,10 +7,10 @@ const phone = matchMedia('(max-width: 760px)').matches;
 const light = phone || navigator.connection?.saveData || navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4;
 
 /* ---------- shared loop ---------- */
-const jobs = []; let running = false, last = 0;
+const jobs = []; let running = false, last = 0, pace = 16;
 function tick(ms) {
   if (document.hidden || $('.enterShadow')) { running = false; return }
-  const dt = Math.min(.1, (ms - last) / 1000); last = ms; let any = false;
+  const dt = Math.min(.1, (ms - last) / 1000); last = ms; pace += (Math.min(90, dt * 1000) - pace) * .06; let any = false;
   for (const j of jobs) { if (!j.seen) continue; any = true; j.wait += dt; if (j.wait < j.gap) continue; j.draw(j.wait); j.wait = 0 }
   running = any; if (any) requestAnimationFrame(tick);
 }
@@ -25,16 +25,19 @@ uniform vec2 S;uniform float T,F,A;uniform vec4 P[6];
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float b(vec2 p){float a=.5,v=0.;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<4;i++){v+=a*n(p);p=m*p;a*=.5;}return v;}
+// Two soft steps are enough for the parts that only bend the picture.
+float s(vec2 p){return .62*n(p)+.32*n(mat2(1.6,1.2,-1.2,1.6)*p);}
 void main(){
  vec2 u=gl_FragCoord.xy/S,p=(u-.5)*vec2(S.x/S.y,1.);
  for(int i=0;i<6;i++){vec2 d=p-P[i].xy;float g=exp(-dot(d,d)*26.);p-=P[i].zw*g;p+=vec2(-d.y,d.x)*g*length(P[i].zw)*2.6;}
+ vec2 e=p/vec2(.40,.46);float d=length(e),reach=mix(.35,1.18,F);
+ if(d>reach+.62){gl_FragColor=vec4(0.);return;}
  vec2 q=p*2.3+vec2(0.,T*.055);
- vec2 w=vec2(b(q+vec2(0.,T*.05)),b(q+vec2(5.2,1.3-T*.04)));
+ vec2 w=vec2(s(q+vec2(0.,T*.05)),s(q+vec2(5.2,1.3-T*.04)));
  vec2 r=vec2(b(q+3.2*w+vec2(1.7,9.2)),b(q+3.2*w+vec2(8.3,2.8)+T*.03));
  float f=b(q+2.7*r);
- vec2 e=p/vec2(.40,.46);float d=length(e);
  // The cloud grows out from the mask when the page opens.
- float reach=mix(.35,1.18,F),body=smoothstep(reach,reach*.42,d+(f-.5)*1.15);
+ float body=smoothstep(reach,reach*.42,d+(f-.5)*1.15);
  float curl=smoothstep(.30,.78,f)*.75+pow(clamp(r.x*1.25,0.,1.),4.)*.8;
  float edge=pow(1.-abs(2.*fract(f*3.2+r.y)-1.),5.)*.32;
  float k=body*(curl+edge)*A;
@@ -51,8 +54,8 @@ function cloud() {
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(pr, 'a'), 2, gl.FLOAT, false, 0, 0);
   const U = Object.fromEntries(['S', 'T', 'F', 'A', 'P'].map(k => [k, gl.getUniformLocation(pr, k)]));
   art.before(cv);
-  let W = 0, H = 0, rate = light ? .36 : .5, slow = 0;
-  const size = () => { const w = cv.clientWidth, h = cv.clientHeight; W = w; H = h; cv.width = Math.max(2, w * rate | 0); cv.height = Math.max(2, h * rate | 0); gl.viewport(0, 0, cv.width, cv.height) };
+  let W = 0, H = 0, rate = light ? .28 : .38, level = 0, t = 40, grown = 0, settle = 0;
+  const size = () => { const w = cv.clientWidth, h = cv.clientHeight, a = Math.max(2, w * rate | 0), c = Math.max(2, h * rate | 0); W = w; H = h; if (cv.width === a && cv.height === c) return; cv.width = a; cv.height = c; gl.viewport(0, 0, a, c); if (grown === 1) level = Math.min(level, 1) };
   size(); new ResizeObserver(size).observe(cv);
   // Six recent strokes of the pointer push and curl the ink, then let go.
   const pts = new Float32Array(24); let at = 0, px = null, py = 0;
@@ -63,13 +66,13 @@ function cloud() {
   };
   if (matchMedia('(hover: hover)').matches) addEventListener('pointermove', stir, { passive: true });
   cv.addEventListener('webglcontextlost', () => cv.remove());
-  let t = 40, grown = 0;
-  const job = run(cv, 1 / 34, dt => {
-    if (!cv.isConnected) return;
+  const job = run(cv, light ? 1 / 26 : 1 / 32, dt => {
+    if (!cv.isConnected || (level > 1 && grown === 1)) return;
     t += dt; grown = Math.min(1, grown + dt / 2.6); const ease = 1 - (1 - grown) ** 3;
     const keep = Math.exp(-dt * 1.15); for (let i = 0; i < 6; i++) { pts[i * 4 + 2] *= keep; pts[i * 4 + 3] *= keep }
-    // A weak graphics chip gets a softer picture first, then a slower one.
-    if (dt > .075 && ++slow === 30) { rate *= .65; job.gap = 1 / 20; size() }
+    // When the page cannot keep up, the cloud gets softer and slower, then holds still, so scrolling stays smooth.
+    if (!level && pace > 25 && t > 41.5) { level = 1; rate *= .62; job.gap = 1 / 18; size(); settle = t + 2 }
+    else if (level === 1 && pace > 38 && t > settle) level = 2;
     gl.uniform2f(U.S, cv.width, cv.height); gl.uniform1f(U.T, t); gl.uniform1f(U.F, ease); gl.uniform1f(U.A, ease * (phone ? .8 : .95)); gl.uniform4fv(U.P, pts); gl.drawArrays(gl.TRIANGLES, 0, 3);
   });
 }

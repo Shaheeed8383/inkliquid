@@ -515,7 +515,7 @@
 :is(html,#sl) :is(.modal,#menu,#traderSheet,#slHelp,#slOffline){--ink:#f2ecff;--mute:#958ea3;--tone:#9e70ff;--warm:#9e70ff;--acc:#9e70ff;--sh:#9e70ff;--sh2:#9e70ff;--up:#7fd8b0;--dn:#f08a8a;--base:#08070c;--surface:#110f17;--panel:#110f17;--p2:#1a1723;--line:rgba(242,236,255,.09);--lpFoil:linear-gradient(#f2ecff,#f2ecff);--lpSurface:linear-gradient(180deg,#15121d,#100e16);--lpEdge:linear-gradient(150deg,#9e70ff47,#f2ecff1c 45%,#f2ecff12);--lpPill:#17141f;--serif:Manrope,Georgia,serif;--mono:"JetBrains Mono",JetBrainsMono,ui-monospace,monospace}
 :is(html,#sl) .modal{background:radial-gradient(ellipse 70% 60% at 50% 45%,#2c1d4c8a,#0403079e 70%),#040307a6;backdrop-filter:blur(9px) saturate(.9)}
 :is(html,#sl) .modal .sheet,:is(html,#sl) #traderSheet,:is(html,#sl) #slHelp,:is(html,#sl) #slOffline{background:linear-gradient(180deg,#17131ff0,#0b0a10f7 45%);border:1px solid #9e70ff29;border-radius:22px;box-shadow:0 50px 130px -30px #000,0 0 90px -40px #7132f580,inset 0 1px 0 #ffffff17;color:var(--ink);font-family:Inter,sans-serif;scrollbar-width:thin;scrollbar-color:#ffffff24 #0000}
-:is(html,#sl) .modal .sheet{padding:28px;backdrop-filter:blur(24px)}
+:is(html,#sl) .modal .sheet{padding:28px;backdrop-filter:none}
 :is(html,#sl) .modal.open>.sheet{animation:sheetIn .42s cubic-bezier(.2,.85,.25,1)}
 @keyframes sheetIn{from{opacity:0;transform:translateY(18px) scale(.975)}
 to{opacity:1;transform:none}
@@ -1026,3 +1026,8 @@ html body h1,html body h2,html body h3,html body .sheet h2,html body dialog h2{f
 html body .sheet h2,html body dialog h2{font-size:clamp(23px,5.6vw,29px)!important;line-height:1.15!important}
 html body #sl#sl #go#go:not(:disabled),html body #go#go#go#go:not(:disabled){background:var(--dye)!important;border-color:var(--dye)!important;color:#0b0713!important;font-weight:600!important}html body #sl#sl #go#go:not(:disabled),html body #go#go#go#go:not(:disabled):hover{background:#b18cff!important}
 html body #shadowInstant#shadowInstant#shadowInstant,html body .sheet .go.go.go:not(:disabled){background:var(--dye)!important;color:#0b0713!important}
+
+/* Smoothness: phones skip live blur behind pop-ups, and busy panels repaint on their own */
+@media(max-width:767px){:is(html,#sl) .modal{backdrop-filter:none;background:radial-gradient(ellipse 80% 60% at 50% 45%,#2c1d4cb8,#040307d1 70%),#040307d9}}
+:is(html,#sl) :is(#chart,#bookDetails,#pos){contain:paint}
+:is(html,#sl) #list .row{content-visibility:auto;contain-intrinsic-size:auto 58px}

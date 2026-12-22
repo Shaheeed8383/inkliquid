@@ -66,10 +66,10 @@ const glow={cv:null,g:null,y:null,pulses:[],raf:0,last:0,avg:0,px:0,mkt:''};
 function glowMount(){
  if(glow.cv||!chart)return;
  const cv=document.createElement('canvas');cv.id='priceGlow';cv.setAttribute('aria-hidden','true');$('chart').append(cv,$('dangerPill'));pullMount();glow.cv=cv;glow.g=cv.getContext('2d');
- chart.timeScale().subscribeVisibleLogicalRangeChange(glowWake);
- $('chart').addEventListener('pointermove',e=>{if(e.buttons)glowWake()},{passive:true});
- $('chart').addEventListener('wheel',()=>glowWake(),{passive:true});
- if('ResizeObserver' in window)new ResizeObserver(()=>glowWake()).observe($('chart'));
+ chart.timeScale().subscribeVisibleLogicalRangeChange(()=>{glowWake();pullWake()});
+ $('chart').addEventListener('pointermove',e=>{if(e.buttons){glowWake();pullWake()}},{passive:true});
+ $('chart').addEventListener('wheel',()=>{glowWake();pullWake()},{passive:true});
+ if('ResizeObserver' in window)new ResizeObserver(()=>{glowWake();pullWake()}).observe($('chart'));
 }
 function glowPrice(){
  const px=candles[candles.length-1]?.c;if(!(px>0))return;
@@ -83,6 +83,7 @@ function glowPrice(){
 function glowWake(){if(!glow.raf&&glow.cv&&!document.hidden)glow.raf=requestAnimationFrame(glowFrame)}
 function glowFrame(now){
  glow.raf=0;const {cv,g}=glow;if(!cv)return;
+ if(innerWidth<=760&&now-glow.last<30){glow.raf=requestAnimationFrame(glowFrame);return}// 30 pictures a second is plenty on a phone
  const ts=chart.timeScale(),host=$('chart'),w=ts.width(),h=host.clientHeight-ts.height(),r=Math.min(devicePixelRatio||1,2);
  if(w<40||h<40)return;
  if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r);cv.style.width=w+'px';cv.style.height=h+'px'}
