@@ -329,9 +329,7 @@ async function leaderboard(day) {
   const cache = store('board'), ck = 'top-launch1-' + day, isToday = day === dayInfo().key;
   const hit = await cache.get(ck, { type: 'json' });
   if (hit && (!isToday || Date.now() - hit.t < BOARD_TTL)) return hit;
-  const lb = store('lb-launch1-' + day), keys = [];
-  for await (const page of lb.list({ paginate: true })) keys.push(...page.blobs.map(b => b.key));
-  const rows = (await Promise.all(keys.slice(0, 5000).map(k => lb.get(k, { type: 'json' })))).filter(r => r && r.trades > 0);
+  const rows = [...(await store('lb-launch1-' + day).all()).values()].filter(r => r && r.trades > 0);
   rows.sort((x, y) => y.pnl - x.pnl);
   const out = { t: Date.now(), day, players: rows.length, rows: rows.slice(0, 100).map((r, i) => ({ rank: i + 1, ...r, id: undefined, pk: undefined, key: r.pk || r.id.slice(-8) })) };
   await cache.setJSON(ck, out);
@@ -340,11 +338,10 @@ async function leaderboard(day) {
 const periodBoardCache=new Map();
 async function periodLeaderboard(period){
   const now=Date.now(),ttl=BOARD_TTL,hit=periodBoardCache.get(period);if(hit&&now-hit.t<ttl)return hit.data;
-  const start=now-(period==='week'?7:30)*864e5,accounts=store('accounts'),keys=[];
-  for await(const page of accounts.list({paginate:true}))keys.push(...page.blobs.map(x=>x.key));
+  const start=now-(period==='week'?7:30)*864e5,accounts=await store('accounts').all();
   const rows=[];
-  for(const id of keys.slice(0,5000)){
-    const a=await accounts.get(id,{type:'json'});if(!a)continue;
+  for(const [id,a] of accounts){
+    if(!a)continue;
     const history=(Array.isArray(a.hist)?a.hist:[]).filter(h=>+h.t>=start&&+h.t<=now);if(!history.length)continue;
     const pnl=history.reduce((s,h)=>s+(+h.pnl||0),0),wins=history.filter(h=>h.pnl>0).length;
     const bestTrade=history.reduce((best,h)=>{const roe=+h.col?100*(+h.pnl||0)/+h.col:0;return !best||roe>best.roe?{m:h.m,lev:h.lev,roe}:best},null);
@@ -524,8 +521,8 @@ export async function runAnchor({ now = Date.now(), max = 24, settle = 3 * 6e4, 
     out.contract = c.address;
     const lst = store('anchorleaves'), ast = store('anchors'), keys = [], done = new Set();
     for await (const page of lst.list({ paginate: true })) keys.push(...page.blobs.map(x => x.key));
-    for await (const page of ast.list({ paginate: true })) for (const { key } of page.blobs) {
-      const rec = await ast.get(key, { type: 'json' }); if (!rec) continue; done.add(key);
+    for (const [key, rec] of await ast.all()) {
+      if (!rec) continue; done.add(key);
       if (rec.status !== 'sent' || left() < 4e3) continue;
       if (rec.network === INK.network && await ink.root(rec.contract, rec.batch) === BigInt(rec.felt)) { rec.status = 'confirmed'; await ast.setJSON(key, rec); out.confirmed.push(rec.batch); }
       else if (rec.network === INK.network && ((await ink.result(rec.tx, 1e3)).ok === false || (Date.now() - rec.t > 6e5 && !(await ink.known(rec.tx))))) { await ast.delete(key); done.delete(key); } // failed or dropped: send again
@@ -555,10 +552,8 @@ async function anchorRoute(req, parts, url) {
     return json({ enabled: !!c?.address, network: INK.network, contract: c?.address || null, wallet, explorer: INK.explorer, rpc: INK.publicRpc || null, selector: INK_SELECTOR });
   }
   if (what === 'batches') {
-    const ast = store('anchors'), keys = [];
-    for await (const page of ast.list({ paginate: true })) keys.push(...page.blobs.map(x => x.key));
-    const recent = keys.sort().reverse().slice(0, 48);
-    const rows = await Promise.all(recent.map(k => ast.get(k, { type: 'json' })));
+    const all = await store('anchors').all(), keys = [...all.keys()];
+    const rows = keys.sort().reverse().slice(0, 48).map(k => all.get(k));
     return json({ batches: rows.filter(Boolean).map(b=>({...b,explorer:explorerFor(b.network||INK.network)})), total: keys.length, contract: (await anchorContract())?.address || null, explorer: INK.explorer, network: INK.network });
   }
   if (what === 'proof') {
@@ -629,11 +624,10 @@ async function adminMetrics(req) {
   const supplied=String(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,'');
   const a=Buffer.from(supplied),b=Buffer.from(expected);
   if(a.length!==b.length||!timingSafeEqual(a,b))throw new HttpErr(401,'Admin token is invalid');
-  const now=Date.now(),dayAgo=now-864e5,weekAgo=now-7*864e5,accountStore=store('accounts'),accountKeys=[];
-  for await(const page of accountStore.list({paginate:true}))accountKeys.push(...page.blobs.map(x=>x.key));
+  const now=Date.now(),dayAgo=now-864e5,weekAgo=now-7*864e5,accounts=await store('accounts').all(),accountKeys=[...accounts.keys()];
   let dailyActiveTraders=0,weeklyActiveTraders=0,totalTrades=0;const dailyCounts=new Map();
   for(const key of accountKeys){
-    const account=await accountStore.get(key,{type:'json'});if(!account)continue;
+    const account=accounts.get(key);if(!account)continue;
     const history=Array.isArray(account.hist)?account.hist:[],positions=Array.isArray(account.pos)?account.pos:[];
     totalTrades+=history.length+positions.length;
     const stamps=[...history.map(h=>+h.t||0),...positions.map(p=>+p.t||0)].filter(Boolean);
@@ -642,30 +636,28 @@ async function adminMetrics(req) {
     for(const h of history){const t=+h.t||0;if(t<weekAgo)continue;const day=new Date(t).toISOString().slice(0,10);dailyCounts.set(day,(dailyCounts.get(day)||0)+1)}
   }
   const tradesPerDay=Array.from({length:7},(_,i)=>{const d=new Date(now-(6-i)*864e5).toISOString().slice(0,10);return{date:d,trades:dailyCounts.get(d)||0}});
-  const anchorStore=store('anchors'),anchorKeys=[];for await(const page of anchorStore.list({paginate:true}))anchorKeys.push(...page.blobs.map(x=>x.key));
+  const anchors=await store('anchors').all(),anchorKeys=[...anchors.keys()];
   let receiptsAnchored=0,mainnetAnchorTransactions=0;
-  for(const key of anchorKeys){const a=await anchorStore.get(key,{type:'json'});if(a?.status!=='confirmed')continue;receiptsAnchored+=+a.count||0;if(a.network==='ink-mainnet'&&a.tx)mainnetAnchorTransactions++}
+  for(const key of anchorKeys){const a=anchors.get(key);if(a?.status!=='confirmed')continue;receiptsAnchored+=+a.count||0;if(a.network==='ink-mainnet'&&a.tx)mainnetAnchorTransactions++}
   return json({generatedAt:now,totalUsers:accountKeys.length,dailyActiveTraders,weeklyActiveTraders,totalTrades,tradesPerDay,receiptsAnchored,mainnetAnchorTransactions});
 }
 let publicStatsCache=null;
 async function publicStats(){
   const now=Date.now();
   if(publicStatsCache&&now-publicStatsCache.at<300_000)return new Response(JSON.stringify(publicStatsCache.data),{headers:{'content-type':'application/json','cache-control':'public, max-age=60, s-maxage=300, stale-while-revalidate=300'}});
-  const dayAgo=now-864e5,weekAgo=now-7*864e5,accountStore=store('accounts'),accountKeys=[];
-  for await(const page of accountStore.list({paginate:true}))accountKeys.push(...page.blobs.map(x=>x.key));
+  const dayAgo=now-864e5,weekAgo=now-7*864e5,accounts=await store('accounts').all(),accountKeys=[...accounts.keys()];
   let dailyActiveTraders=0,weeklyActiveTraders=0,totalTrades=0;
   for(const key of accountKeys){
-    const a=await accountStore.get(key,{type:'json'});if(!a)continue;
+    const a=accounts.get(key);if(!a)continue;
     const history=Array.isArray(a.hist)?a.hist:[],positions=Array.isArray(a.pos)?a.pos:[];
     totalTrades+=history.length+positions.length;
     const stamps=[...history.map(h=>+h.t||0),...positions.map(p=>+p.t||0)].filter(Boolean);
     if(stamps.some(t=>t>=dayAgo))dailyActiveTraders++;
     if(stamps.some(t=>t>=weekAgo))weeklyActiveTraders++;
   }
-  const anchorStore=store('anchors'),anchorKeys=[];
-  for await(const page of anchorStore.list({paginate:true}))anchorKeys.push(...page.blobs.map(x=>x.key));
+  const anchors=await store('anchors').all(),anchorKeys=[...anchors.keys()];
   const mainnet=[],recent=[];let receiptsAnchored=0;
-  for(const key of anchorKeys){const a=await anchorStore.get(key,{type:'json'});if(a?.status!=='confirmed')continue;receiptsAnchored+=+a.count||0;const net=a.network||INK.network;if(a.tx&&explorerFor(net))recent.push({batch:String(a.batch),count:+a.count||0,network:net,url:explorerFor(net)+'/tx/'+encodeURIComponent(a.tx)});if(a.network==='ink-mainnet'&&a.tx)mainnet.push({batch:a.batch,count:+a.count||0,transaction:a.tx,url:explorerFor('ink-mainnet')+'/tx/'+encodeURIComponent(a.tx),timestamp:+a.t||0})}
+  for(const key of anchorKeys){const a=anchors.get(key);if(a?.status!=='confirmed')continue;receiptsAnchored+=+a.count||0;const net=a.network||INK.network;if(a.tx&&explorerFor(net))recent.push({batch:String(a.batch),count:+a.count||0,network:net,url:explorerFor(net)+'/tx/'+encodeURIComponent(a.tx)});if(a.network==='ink-mainnet'&&a.tx)mainnet.push({batch:a.batch,count:+a.count||0,transaction:a.tx,url:explorerFor('ink-mainnet')+'/tx/'+encodeURIComponent(a.tx),timestamp:+a.t||0})}
   mainnet.sort((a,b)=>b.timestamp-a.timestamp);
   const data={generatedAt:now,totalTraders:accountKeys.length,dailyActiveTraders,weeklyActiveTraders,totalTrades,receiptsAnchored,latestMainnetAnchors:mainnet.slice(0,10),latestAnchors:recent.sort((a,b)=>b.batch.localeCompare(a.batch)).slice(0,10)};
   publicStatsCache={at:now,data};

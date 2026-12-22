@@ -10,6 +10,7 @@ async getWithMetadata(k){return structuredClone(m.get(k)??null)},
 async setJSON(k,data,o={}){if(o.onlyIfNew&&m.has(k)||o.onlyIfMatch&&o.onlyIfMatch!==m.get(k)?.etag)return {modified:false};
 const etag=randomBytes(10).toString('hex');m.set(k,{data:structuredClone(data),etag});return {modified:true,etag}},
 async delete(k){m.delete(k)},
+async all(){return new Map([...m].sort(([a],[b])=>a<b?-1:1).map(([k,v])=>[k,structuredClone(v.data)]))},
 async *list(){yield {blobs:[...m.keys()].map(key=>({key}))}}
 }}
 

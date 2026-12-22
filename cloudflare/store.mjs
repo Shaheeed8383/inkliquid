@@ -23,6 +23,11 @@ export function getStore({name}) {
    const {meta}=await stmt.run();return{modified:meta.changes===1,etag};
   },
   delete(key){return q('DELETE FROM records WHERE bucket=? AND id=?',key).run()},
+  // Everything in one bucket, 200 rows to a query. Looking rows up one by one runs into the database's limit for a single request.
+  async all(){
+   const out=new Map();let cursor='';
+   for(;;){const {results=[]}=await q('SELECT id,value FROM records WHERE bucket=? AND id>? ORDER BY id LIMIT 200',cursor).all();for(const r of results)out.set(r.id,JSON.parse(r.value));if(results.length<200)return out;cursor=results.at(-1).id}
+  },
   async *list(){
    let cursor='';
    for(;;){const {results=[]}=await q('SELECT id AS key FROM records WHERE bucket=? AND id>? ORDER BY id LIMIT 500',cursor).all();yield{blobs:results};if(results.length<500)return;cursor=results.at(-1).key}
