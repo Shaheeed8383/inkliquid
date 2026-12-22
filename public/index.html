@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Ink Liquid · Private paper trading"><meta name="twitter:description" content="Free paper trading on live markets, with private daily aliases and receipt proofs."><meta name="twitter:image" content="https://inkliquid.pages.dev/og-ink.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/home-v3.css?v=5031e9f329">
+<link rel="stylesheet" href="/assets/home-v3.css?v=85e1a8845a">
 </head>
 <body>
 <div class="shell">
@@ -75,7 +75,8 @@
 </section>
 
 <section class="whyInk section" aria-labelledby="inkTitle">
-  <span class="sectionLabel">Why Ink</span><h2 id="inkTitle">Fast chain.<br><em>Quiet trades.</em></h2>
+  <div class="whyHead"><div><span class="sectionLabel">Why Ink</span><h2 id="inkTitle">Fast chain.<br><em>Quiet trades.</em></h2></div>
+  <figure class="inkWell"><canvas aria-hidden="true"></canvas><figcaption><strong></strong><small>Ink makes a new block every second</small></figcaption></figure></div>
   <div class="inkCards">
     <article><strong>One second</strong><p>Ink makes a new block every second, so each batch of receipts is recorded fast.</p></article>
     <article><strong>Built by Kraken's team</strong><p>Ink comes from the people behind Kraken. We are independent and not part of either.</p></article>
@@ -105,6 +106,7 @@ fetch('/api/public/stats',{headers:{accept:'application/json'}}).then(response=>
   document.querySelector('#platformStats').hidden=false;
 }).catch(()=>{document.querySelector('#platformStats').hidden=true});
 import('/assets/home-fx.js?v=173644f756').catch(()=>{});
+import('/assets/home-ink.js?v=ad9c05e4e6').catch(()=>{});
 </script>
 </body>
 </html>
