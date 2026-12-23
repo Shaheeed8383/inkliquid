@@ -1,7 +1,9 @@
+import {gate} from './gate.mjs';
 export default {
  async fetch(req,env){
    const url=new URL(req.url);
    if(url.protocol==='http:'&&url.hostname.endsWith('.workers.dev')){url.protocol='https:';return Response.redirect(url.href,308)}
+   const closed=await gate(req,env);if(closed)return closed;
    if(!url.pathname.startsWith('/api/')){
      const receipt=url.pathname.match(/^\/receipt\/([a-f0-9]{12})$/i);
      if(receipt&&['GET','HEAD'].includes(req.method)){
