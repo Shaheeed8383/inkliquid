@@ -1,6 +1,11 @@
 // "Who are you in the shadow?" A visitor's name becomes a mask, the mask stamps their demo trade,
 // and both go on a card they can save. The name never leaves this page: it is not sent or stored.
-import { maskSvg, maskTone, maskImage } from '/assets/mask.js?v=69a8667a9e';
+import { maskSvg as svgOf, maskTone as toneOf, maskImage as imageOf } from '/assets/mask.js?v=69a8667a9e';
+// A small surprise: typing ARJUN shows this picture. It only appears in this browser, never on the leaderboard.
+const FACE = '/assets/mask-arjun.webp', isArjun = n => String(n).trim().toUpperCase() === 'ARJUN';
+const maskTone = n => isArjun(n) ? '#a47bff' : toneOf(n);
+const maskSvg = (n, size) => isArjun(n) ? `<svg class="maskId" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><image href="${FACE}" width="100" height="100"/></svg>` : svgOf(n, size);
+async function maskImage(n, size) { if (!isArjun(n)) return imageOf(n, size); const i = new Image(); i.src = FACE; await i.decode(); return i }
 const SITE = 'inkliquid.xyz', FIG = { w: 1536, h: 1024 };
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 export const cleanName = s => String(s).normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 18);
