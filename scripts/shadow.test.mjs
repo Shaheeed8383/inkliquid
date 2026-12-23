@@ -26,8 +26,7 @@ test('Shadow key login, recovery rotation and session revocation',async()=>{
  await call('logout',{},recovery.token);
  assert.equal(await store('shadow-sessions').get(hash(recovery.token)),null);
 });
-test('ARJUN shows its own picture on the home page only',()=>{
- assert.match(readFileSync('public/assets/home-shadow.js','utf8'),/toUpperCase\(\) === 'ARJUN'/);
- assert.ok(readFileSync('public/assets/mask-arjun.webp').length>1000);
- assert.doesNotMatch(readFileSync('public/terminal.html','utf8'),/mask-arjun/);
+test('ARJUN and MABEL show their own pictures on the home page only',()=>{
+ const home=readFileSync('public/assets/home-shadow.js','utf8'),terminal=readFileSync('public/terminal.html','utf8');
+ for(const n of ['arjun','mabel']){assert.ok(home.includes(`${n.toUpperCase()}: ['/assets/mask-${n}.webp'`));assert.ok(readFileSync(`public/assets/mask-${n}.webp`).length>1000);assert.ok(!terminal.includes('mask-'+n))}
 });
