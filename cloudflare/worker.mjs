@@ -7,15 +7,15 @@ export default {
    if(!url.pathname.startsWith('/api/')){
      const receipt=url.pathname.match(/^\/receipt\/([a-f0-9]{12})$/i);
      if(receipt&&['GET','HEAD'].includes(req.method)){
-       const page=await env.ASSETS.fetch(new Request(new URL('/receipt.html',url)));
+       const page=await env.ASSETS.fetch(new Request(new URL('/receipt',url)));
        if(!page.ok)return page;
        const html=(await page.text()).replaceAll('__RECEIPT_ID__',receipt[1].toLowerCase()).replaceAll('__RECEIPT_URL__',new URL('/receipt/'+receipt[1].toLowerCase(),url).href);
        return new Response(req.method==='HEAD'?null:html,{status:200,headers:{'content-type':'text/html; charset=utf-8','cache-control':'public, max-age=60, s-maxage=300, stale-while-revalidate=300'}})
      }
-     if(url.pathname==='/admin/metrics'&&['GET','HEAD'].includes(req.method)){return env.ASSETS.fetch(new Request(new URL('/admin-metrics.html',url),req))}
-     if(url.pathname==='/stats'&&['GET','HEAD'].includes(req.method)){return env.ASSETS.fetch(new Request(new URL('/stats.html',url),req))}
-     if(url.pathname==='/about'&&['GET','HEAD'].includes(req.method)){return env.ASSETS.fetch(new Request(new URL('/about.html',url),req))}
-     if(url.pathname==='/feedback'&&['GET','HEAD'].includes(req.method)){return env.ASSETS.fetch(new Request(new URL('/feedback.html',url),req))}
+     if(url.pathname==='/admin/metrics'&&['GET','HEAD'].includes(req.method)){return env.ASSETS.fetch(new Request(new URL('/admin-metrics',url),req))}
+     if(url.pathname==='/stats'&&['GET','HEAD'].includes(req.method)){return env.ASSETS.fetch(new Request(new URL('/stats',url),req))}
+     if(url.pathname==='/about'&&['GET','HEAD'].includes(req.method)){return env.ASSETS.fetch(new Request(new URL('/about',url),req))}
+     if(url.pathname==='/feedback'&&['GET','HEAD'].includes(req.method)){return env.ASSETS.fetch(new Request(new URL('/feedback',url),req))}
      const asset=await env.ASSETS.fetch(req);
      if(asset.status!==404||!['GET','HEAD'].includes(req.method)||!req.headers.get('accept')?.includes('text/html')||/\.[a-z0-9]{1,8}$/i.test(url.pathname))return asset;
      const route=url.pathname.replace(/\/+$/,'')||'/';
@@ -26,7 +26,7 @@ export default {
        target.searchParams.set('open',views[route]);
        return Response.redirect(target.href,302);
      }
-     const terminal=new URL(route==='/terminal'?'/terminal.html':'/terminal.html',url);
+     const terminal=new URL('/terminal',url);
      terminal.search=url.search;
      return env.ASSETS.fetch(new Request(terminal,req));
    }

@@ -4,8 +4,9 @@ import worker from '../cloudflare/worker.mjs';
 
 const assets={async fetch(req){
   const path=new URL(req.url).pathname;
-  if(['/','/index.html','/terminal.html','/admin-metrics.html','/stats.html','/about.html','/feedback.html'].includes(path))return new Response(`page:${path}`,{headers:{'content-type':'text/html; charset=utf-8'}});
-  if(path==='/receipt.html')return new Response('<title>Receipt __RECEIPT_ID__</title><meta property="og:url" content="__RECEIPT_URL__">');
+  /* like Cloudflare: name.html answers with a redirect to /name */if(/\.html$/.test(path))return new Response(null,{status:307,headers:{location:path.replace(/(index)?\.html$/,'')||'/'}});
+  if(['/','/terminal','/admin-metrics','/stats','/about','/feedback'].includes(path))return new Response(`page:${path}`,{headers:{'content-type':'text/html; charset=utf-8'}});
+  if(path==='/receipt')return new Response('<title>Receipt __RECEIPT_ID__</title><meta property="og:url" content="__RECEIPT_URL__">');
   return new Response('Not found',{status:404});
 }};
 const env={ASSETS:assets};
@@ -15,7 +16,7 @@ test('root and terminal route serve their real app documents',async()=>{
   assert.equal((await get('/')).status,200);
   const terminal=await get('/terminal');
   assert.equal(terminal.status,200);
-  assert.match(await terminal.text(),/page:\/terminal\.html/);
+  assert.match(await terminal.text(),/page:\/terminal/);
 });
 
 test('direct client routes redirect to the matching terminal view',async()=>{
@@ -38,23 +39,23 @@ test('public receipt links provide a dynamic social preview and receipt page',as
 test('admin metrics page is served directly without exposing metrics data',async()=>{
   const response=await get('/admin/metrics');
   assert.equal(response.status,200);
-  assert.match(await response.text(),/page:\/admin-metrics\.html/);
+  assert.match(await response.text(),/page:\/admin-metrics/);
 });
 test('public stats page is served as a read-only standalone page',async()=>{
   const response=await get('/stats');
   assert.equal(response.status,200);
-  assert.match(await response.text(),/page:\/stats\.html/);
+  assert.match(await response.text(),/page:\/stats/);
 });
 test('about page is served directly with the project information shell',async()=>{
   const response=await get('/about');
   assert.equal(response.status,200);
-  assert.match(await response.text(),/page:\/about\.html/);
+  assert.match(await response.text(),/page:\/about/);
 });
 
 test('unknown extensionless app routes serve the terminal; missing assets stay 404',async()=>{
   const app=await get('/a-new-client-route');
   assert.equal(app.status,200);
-  assert.match(await app.text(),/page:\/terminal\.html/);
+  assert.match(await app.text(),/page:\/terminal/);
   assert.equal((await get('/assets/missing.png',{accept:'image/png'})).status,404);
 });
 
