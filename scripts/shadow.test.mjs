@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {shadowRoute} from '../server/shadow.mjs';
 import {getStore} from './memory.mjs';
+import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 const store=name=>getStore({name});
 const hash=x=>createHash('sha256').update(x).digest('hex');
