@@ -379,7 +379,7 @@ function enterLinks() {
 }
 
 let sfx = null;
-import('/assets/home-shadow.js?v=02c0c4c26c').then(m => m.mountShadow({ still, light, sound: () => sfx })).catch(() => { $('.who')?.remove() });
+import('/assets/home-shadow.js?v=fd3be27b50').then(m => m.mountShadow({ still, light, sound: () => sfx })).catch(() => { $('.who')?.remove() });
 import('/assets/sound.js?v=4d149e6249').then(m => { sfx = m; m.button($('#soundBtn')) }).catch(() => { });
 import('/assets/home-break.js?v=2bfb713604').then(m => m.mountBreak($('#glass'), market, still)).catch(() => { });
 import('/assets/home-demo.js?v=9246ed962f').then(m => m.mountDemo($('#demo'), market, still)).catch(() => { });

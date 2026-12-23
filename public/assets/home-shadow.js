@@ -2,7 +2,7 @@
 // and both go on a card they can save. The name never leaves this page: it is not sent or stored.
 import { maskSvg as svgOf, maskTone as toneOf, maskImage as imageOf } from '/assets/mask.js?v=69a8667a9e';
 // A small surprise: these names show their own picture. It only appears in this browser, never on the leaderboard.
-const FACES = { ARJUN: ['/assets/mask-arjun.webp', '#a47bff'], MABEL: ['/assets/mask-mabel.webp', '#c05cff'], CAMPBELL: ['/assets/mask-campbell.webp', '#8f6bff'], REGAN: ['/assets/mask-regan.webp', '#b9b4ff'] };
+const FACES = { ARJUN: ['/assets/mask-arjun.webp', '#a47bff'], MABEL: ['/assets/mask-mabel.webp', '#c05cff'], CAMPBELL: ['/assets/mask-campbell.webp', '#8f6bff'], REGAN: ['/assets/mask-regan.webp', '#b9b4ff'], SERGIO: ['/assets/mask-sergio.webp', '#d07bff'] };
 const faceOf = n => { const k = String(n).trim().toUpperCase(); return Object.hasOwn(FACES, k) ? FACES[k] : null };
 const maskTone = n => faceOf(n)?.[1] || toneOf(n);
 const maskSvg = (n, size) => { const f = faceOf(n); return f ? `<svg class="maskId" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><image href="${f[0]}" width="100" height="100"/></svg>` : svgOf(n, size) };
