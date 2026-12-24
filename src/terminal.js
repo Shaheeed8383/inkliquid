@@ -283,6 +283,7 @@ function ingest(dex,meta,ctx,fresh){
 async function loadAll(){
  try{const [meta,ctx]=await post(req(null));ingest(null,meta,ctx,true)}catch{}
 }
+let venuesIn=false,venuesDone;const venuesReady=new Promise(r=>{venuesDone=r});
 async function loadVenues(){
  try{
   const pd=await post({type:'perpDexs'});
@@ -291,7 +292,7 @@ async function loadVenues(){
  await Promise.all(DEXES.filter(Boolean).map(d=>post(req(d)).then(([meta,ctx])=>ingest(d,meta,ctx,true)).catch(()=>{})));
  const cnt={};Object.values(M).forEach(m=>{if(m.dex)cnt[m.short]=(cnt[m.short]||0)+1});
  UNQ={};Object.values(M).forEach(m=>{if(m.dex&&cnt[m.short]===1&&!M[m.short])UNQ[m.short]=m.name});
- renderList();hdr()
+ venuesIn=true;venuesDone();renderList();hdr()
 }
 async function refreshCtx(){
   await Promise.all(DEXES.map(d=>post(req(d)).then(([meta,ctx])=>ingest(d,meta,ctx,false)).catch(()=>{})));

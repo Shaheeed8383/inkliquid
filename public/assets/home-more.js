@@ -1,5 +1,5 @@
 // The home page's sentence box, today's board, the mask ranks and the film.
-import { parseCommand } from './home-reader.js?v=66a7c206c2';
+import { parseCommand } from './home-reader.js?v=6b7a549d52';
 import { maskSvg } from './mask.js?v=69a8667a9e';
 const $ = (s, r = document) => r.querySelector(s);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e };

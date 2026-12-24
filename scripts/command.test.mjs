@@ -67,3 +67,8 @@ test('Other traders never see a rank, so it cannot link daily codenames',()=>{
  assert.match(app,/maskSvg\(r\.name,26,me&&me\.key===r\.key\?myRank\(\)\.level:0\)/);
  assert.doesNotMatch(readFileSync('src/mask-rank.js','utf8'),/fetch\(|api\(|srv\(/);
 });
+
+test('A named market that has not loaded is never swapped for another one',()=>{
+ for(const t of ['long gold 5x with $200','short tesla 10x 50','close my nvidia trade']){const c=parseCommand(t,['BTC','ETH','SOL']);assert.equal(c.kind,'unclear',t);assert.ok(c.missing,t)}
+ assert.equal(parseCommand('long 20x 100',['BTC']).kind,'order');
+});

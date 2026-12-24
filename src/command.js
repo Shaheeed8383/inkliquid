@@ -67,6 +67,8 @@ function parseCommand(raw,names){
  const found=cmdMarket(s,names),market=found?.name||null;
  if(found)s=(s.slice(0,found.at)+' '+s.slice(found.at+found.len)).replace(/\s+/g,' ').trim();
  const take=re=>{const m=s.match(re);if(!m)return null;s=(s.slice(0,m.index)+' '+s.slice(m.index+m[0].length)).replace(/\s+/g,' ').trim();return m};
+ // A market we know by name but that isn't listed yet. Never swap in another one.
+ if(!found){const known=cmdMarket(s,Object.keys(CMD_NAMES));if(known)return {kind:'unclear',missing:known.name,why:`${known.name} is not available right now. Try again in a moment.`}}
  if(has(/\b(close|closed|exit|clothes)\b/)&&!has(/\b(long|short|buy|sell) .*\b(dollars|x)\b/)){
   const pctM=s.match(new RegExp(N+' percent')),frac=has(/\bhalf\b/)?.5:has(/\bquarter\b/)?.25:pctM?+pctM[1]/100:1;
   if(!(frac>0&&frac<=1))return {kind:'unclear',why:'Close between 1% and 100%.'};
@@ -201,6 +203,8 @@ function runCommand(raw){
  const c=parseCommand(raw,cmdNames());
  if(c.kind==='none'){resetCommand();return}
  if(c.kind==='cancel')return closeCommand();
+ // Gold, stocks and indices arrive a moment after crypto. Wait for them, then read the sentence again.
+ if(c.missing&&!venuesIn){say('Loading that market…');venuesReady.then(()=>{if($('mCmd').classList.contains('open')&&$('cmdText').value===raw&&!cmdPlan)runCommand(raw)});return}
  if(c.kind==='unclear'){$('cmdTips').hidden=false;return say(c.why,true)}
  if(c.kind==='unknown'||c.kind==='help'){$('cmdTips').hidden=false;return say(c.kind==='help'?'Try one of these.':'I didn’t understand that. Try one of these.',c.kind!=='help')}
  if(c.kind==='page'){closeCommand();return({leaderboard:openBoard,challenge:openDuels,challenges:openDuels,duel:openDuels,duels:openDuels,portfolio:()=>A()?(openModal('mStats'),requestAnimationFrame(paintStats)):openModal('mLogin'),passport:()=>A()?$('traderCardBtn').click():openModal('mLogin')}[c.page]||(()=>document.querySelector(`#tabs [data-t=${{history:'hist',orders:'ord',positions:'pos'}[c.page]}]`)?.click()))()}
