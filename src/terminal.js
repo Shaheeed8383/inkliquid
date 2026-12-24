@@ -2034,6 +2034,8 @@ async function init(){
  if(innerWidth<=760)setView('trade');
  await marketReady;
  if(wanted){const n=Object.keys(M).find(k=>M[k].short+'-USD'===wanted);if(n)select(n)}
+ // A sentence written on the home page. It only fills in the order card; nothing opens until the trader confirms.
+ const said=query.get('say');if(said){history.replaceState(null,'',location.pathname);openCommand();$('cmdText').value=said.slice(0,160);runCommand($('cmdText').value)}
  if(action==='social')openBoard();
  if(action==='duels')openDuels();
  if(action==='proof')openLab('proof');

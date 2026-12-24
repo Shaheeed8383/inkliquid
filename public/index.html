@@ -12,9 +12,8 @@
 <meta property="og:title" content="Ink Liquid · Private paper trading"><meta property="og:description" content="Free paper trading on live markets. Keep your alias private and share receipt proofs on Ink Sepolia.">
 <meta property="og:image" content="https://inkliquid.xyz/og-ink.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@INKliquidxyz"><meta name="twitter:title" content="Ink Liquid · Private paper trading"><meta name="twitter:description" content="Free paper trading on live markets, with private daily aliases and receipt proofs."><meta name="twitter:image" content="https://inkliquid.xyz/og-ink.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/assets/home-v3.css?v=b51c88f828">
+<link rel="preload" href="/vendor/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/home-v3.css?v=73e91d06fd">
 </head>
 <body>
 <div class="shell">
@@ -29,8 +28,9 @@
 <section class="hero" aria-labelledby="heroTitle">
   <div class="heroCopy">
     <h1 id="heroTitle">Enter the shadow.<br><em>Sealed in Ink.</em></h1>
-    <p class="heroLead">Trade crypto, stocks and gold at live prices with $10,000 of pretend money. Other traders see a mask, never your name.</p>
+    <p class="heroLead">Trade 370+ crypto, stock and gold markets at live prices, with $10,000 of pretend money. Other traders see a mask, never your name.</p>
     <div class="heroActions"><a class="button buttonPrimary" href="/terminal">Open the terminal <span aria-hidden="true">→</span></a><a class="button buttonOutline" data-demo href="/terminal?open=markets&amp;symbol=ETH-USD">Look around first</a></div>
+    <button type="button" class="filmOpen" data-film aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5.5v13l11-6.500z" fill="currentColor"/></svg>Watch the film <span>1:12</span></button>
     <div class="liveStrip"></div>
   </div>
   <div class="heroSide">
@@ -58,6 +58,13 @@
   <div class="terminalShot" id="demo" role="region" aria-label="Try a practice trade on live prices"><p class="demoWait">Loading live prices… <a href="/terminal?open=markets">Open the terminal</a></p></div>
 </section>
 
+<section class="sayIt section" aria-labelledby="sayTitle">
+  <div class="sayCopy"><h2 id="sayTitle">Say it. Trade it.</h2><p>Tell the terminal what you want in plain words, out loud or typed. It fills in the order, and you check it before anything opens.</p>
+    <div class="sayTips" role="group" aria-label="Examples"><button type="button">long eth 20x with $100</button><button type="button">short bitcoin 10x with 50 dollars</button><button type="button">buy gold 5x, stop loss 2 percent</button></div></div>
+  <form class="sayBox" action="/terminal"><label for="sayText">Type a trade</label><div class="sayLine"><input id="sayText" type="text" maxlength="160" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="long eth 20x with $100"></div>
+    <div class="sayOut" aria-live="polite"></div><button type="submit" class="button buttonPrimary">Use it in the terminal</button><small>Nothing opens until you confirm. In the terminal you can speak it too, if your browser allows it.</small></form>
+</section>
+
 <section class="glass section" id="glass" aria-labelledby="glassTitle">
   <div class="glassCopy"><h2 id="glassTitle">What 100× really means</h2><p>You put in $1,000 and BTC slips by 1%. That’s all it takes. Better to find out here than with your savings.</p>
     <div class="glassLevs" role="group" aria-label="Leverage"><button type="button" data-lev="100" aria-pressed="true">100×</button><button type="button" data-lev="20" aria-pressed="false">20×</button><button type="button" data-lev="5" aria-pressed="false">5×</button></div>
@@ -71,6 +78,13 @@
     <figure><figcaption>While it’s open</figcaption><dl><div><dt>Trader</dt><dd>Lunar Echo</dd></div><div><dt>Market</dt><dd><i class="bar" style="--w:74px"></i><span class="srOnly">Hidden</span></dd></div><div><dt>Side</dt><dd><i class="bar" style="--w:46px"></i><span class="srOnly">Hidden</span></dd></div><div><dt>Entry</dt><dd><i class="bar" style="--w:88px"></i><span class="srOnly">Hidden</span></dd></div><div><dt>Fingerprint</dt><dd class="mono">9d97b12d3d</dd></div></dl></figure>
     <figure><figcaption>After you close it</figcaption><dl><div><dt>Trader</dt><dd>Lunar Echo</dd></div><div><dt>Market</dt><dd>ETH-USD</dd></div><div><dt>Side</dt><dd>Long, 20×</dd></div><div><dt>Entry and exit</dt><dd class="mono">1,472.50 → 1,503.42</dd></div><div><dt>Fingerprint</dt><dd class="mono">9d97b12d3d <span class="match">matches</span></dd></div></dl></figure>
   </div><p class="fine">Example receipt.</p>
+</section>
+
+<section class="today section" aria-labelledby="todayTitle">
+  <div class="plainHead"><div><h2 id="todayTitle">Today’s board</h2><p>Everyone starts at $10,000 and has until midnight in New York. <span class="todayLeft"></span></p></div><a href="/terminal?open=social">Full board</a></div>
+  <div class="todayPair"><ol class="todayRows" aria-label="Top traders today"><li class="todayNote">Loading today’s board…</li></ol>
+    <div class="todaySide"><div><h3>Surprise rewards</h3><p>Some traders on the board get one. To be eligible, tag @INKliquidxyz in a post on X with your trader name. <a href="/terminal#legal">How it works</a></p></div><div><h3>Challenge a friend</h3><p>You each get $1,000 and the same clock: 15 minutes, 1 hour or 24 hours. It’s free, and scores can stay hidden until the end. <a href="/terminal?open=duels">Start one</a></p></div></div></div>
+  <div class="grow"><p><b>Your mask grows with you.</b> Trade often and finish days in profit to earn the next one. Only you see your rank, unless you share it.</p><ul class="growRow" aria-label="Mask ranks, from first to last"></ul></div>
 </section>
 
 <section class="whyInk section" aria-labelledby="inkTitle">
@@ -87,17 +101,20 @@
     <details open><summary>Is any of this real money?</summary><p>No. You get $10,000 of pretend money, and everyone goes back to $10,000 at midnight in New York. There’s no way to deposit, so there’s nothing to lose.</p></details>
     <details><summary>Why do I get codes instead of a password?</summary><p>Because we don’t ask for your email. The access key logs you in, and the recovery key gets you back in if you lose it. Save both. If you lose both, we can’t recover the account.</p></details>
     <details><summary>Will I trade this well with real money?</summary><p>Probably not at first. Here your order always fills at the live price. Real markets slip, charge funding and make your hands shake.</p></details>
+    <details><summary>Can I use it on my phone?</summary><p>Yes, in the browser. You can also add it to your home screen from the terminal menu, and it opens like an app.</p></details>
     <details><summary>Something’s broken. Who do I tell?</summary><p>Us, please. <a href="/feedback">Leave a note</a> and say what you were doing when it happened.</p></details>
   </div>
 </section>
 
-<section class="closing section"><a class="button buttonPrimary" href="/terminal">Open the terminal <span aria-hidden="true">→</span></a></section>
+<section class="closing section"><h2>Your mask is waiting.</h2><p>Free, and no email needed.</p><a class="button buttonPrimary" href="/terminal">Open the terminal <span aria-hidden="true">→</span></a></section>
 </main>
 <footer class="footer"><a class="footerBrand" href="/">INK LIQUID</a><nav class="footerLinks" aria-label="Help and contact"><a href="https://x.com/INKliquidxyz" target="_blank" rel="me noopener">X</a><a href="mailto:dev@inkliquid.xyz">Email</a><a href="/feedback">Feedback</a><a href="/terminal#legal">Terms &amp; Privacy</a></nav><p>Paper trading only. No real money. Independent project, not affiliated with Ink or Kraken.</p></footer>
 </div>
+<dialog class="film" aria-label="Ink Liquid film"><button type="button" class="filmClose" aria-label="Close">×</button><div class="filmStage"><p role="status"></p></div><small>AI voice. Names, prices and profits in the film are examples.</small></dialog>
 <script>
 import('/assets/home-fx.js?v=de073f9135').catch(()=>{});
 import('/assets/home-ink.js?v=802137a972').catch(()=>{});
+import('/assets/home-more.js?v=b4ca38d8bc').catch(()=>{});
 import('/assets/home-movers.js?v=a5242bc5ce').catch(()=>{});
 </script>
 </body>

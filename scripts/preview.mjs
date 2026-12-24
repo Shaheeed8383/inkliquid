@@ -8,7 +8,7 @@ for (const k of Object.keys(process.env)) if (/^(INK_|ADMIN_|SL_)/.test(k)) dele
 registerHooks({ resolve(s, c, n) { return s.endsWith('cloudflare/store.mjs') ? { shortCircuit: true, url: new URL('./memory.mjs', import.meta.url).href } : n(s, c); } });
 const { default: api } = await import('../server/api.mjs');
 const port = 5311, origin = 'http://localhost:' + port, root = path.resolve('public');
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.json': 'application/json' };
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.mp4': 'video/mp4', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.json': 'application/json' };
 http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, origin);

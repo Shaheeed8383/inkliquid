@@ -20,6 +20,8 @@
   Cache-Control: public, max-age=31536000, immutable
 /assets/markets/*
   Cache-Control: public, max-age=604800
+/assets/film.mp4
+  Cache-Control: public, max-age=86400
 /assets/*.webp
   Cache-Control: public, max-age=86400
 /vendor/*

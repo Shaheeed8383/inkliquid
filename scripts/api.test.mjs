@@ -101,6 +101,11 @@ test('Weekly and monthly leaderboards include recent closed paper trades without
  const player=await token('period-player');const p=(await call('open',player,order)).account.pos[0];await call('close',player,{id:p.id});
  for(const period of ['week','month']){const board=await call('leaderboard?period='+period,player);assert.equal(board.period,period);assert.ok(board.rows.some(r=>r.trades>=1));for(const row of board.rows){assert.equal('id' in row,false);assert.equal('pk' in row,false)}}
 });
+test('Weekly profit matches the Today board, opening fee included',async()=>{
+ const player=await token('week-fee');const p=(await call('open',player,order)).account.pos[0];await call('close',player,{id:p.id});
+ const day=(await call('leaderboard',player)).me,week=(await call('leaderboard?period=week',player)).me;
+ assert.ok(day.pnl<0);if(week)assert.ok(Math.abs(day.pnl-week.pnl)<1e-9);
+});
 test('Closed history records a non-liquidated five percent price move',async()=>{
  const badgeToken=await token('badge-player');const p=(await call('open',badgeToken,order)).account.pos[0];quote=53000;
  await call('me',badgeToken,{});const closed=await call('close',badgeToken,{id:p.id});

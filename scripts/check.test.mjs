@@ -152,3 +152,14 @@ test('Phones: taps reach Exit, swipes scroll, and the order sheet can always be 
  assert.match(css,/#pullLines,#priceGlow[^{]*\{pointer-events:none!important\}/);assert.match(css,/--sheet-top/)
  assert.match(readFileSync('src/chart-lines.js','utf8'),/e\.pointerType==='touch'&&!e\.held/)
 })
+
+test('The home page sentence box reads trades like the terminal and never places one',async()=>{
+ const src=readFileSync('public/assets/home-more.js','utf8'),{readTrade}=await import('../public/assets/home-more.js')
+ const r=readTrade('long eth 20x with $100');assert.equal(r.ok,true);assert.equal(r.side,1);assert.deepEqual(r.rows.find(x=>x[0]==='Position size'),['Position size','$2,000']);assert.match(r.risk,/5% move/)
+ assert.equal(readTrade('short bitcoin 10x with 50 dollars').side,-1);assert.equal(readTrade('hello').ok,false);assert.equal(readTrade('long btc 5000x with 10 dollars').ok,false)
+ assert.ok(readTrade('buy gold 5x, stop loss 2 percent').rows.some(x=>x[0]==='Stop loss'))
+ assert.deepEqual([...src.matchAll(/fetch\('([^']+)'/g)].map(x=>x[1]),['/api/leaderboard','/assets/film.mp4'])
+ assert.match(readFileSync('src/terminal.js','utf8'),/const said=query\.get\('say'\)/)
+})
+
+test('Public pages load their fonts from this site',()=>{for(const f of ['index','about','stats','feedback','receipt'])assert.doesNotMatch(readFileSync(`public/${f}.html`,'utf8'),/googleapis|gstatic/)})

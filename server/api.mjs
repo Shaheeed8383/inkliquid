@@ -338,15 +338,19 @@ async function leaderboard(day) {
 const periodBoardCache=new Map();
 async function periodLeaderboard(period){
   const now=Date.now(),ttl=BOARD_TTL,hit=periodBoardCache.get(period);if(hit&&now-hit.t<ttl)return hit.data;
-  const start=now-(period==='week'?7:30)*864e5,accounts=await store('accounts').all();
+  const start=now-(period==='week'?7:30)*864e5,firstDay=dayInfo(start+864e5).key,accounts=await store('accounts').all();
   const rows=[];
   for(const [id,a] of accounts){
     if(!a)continue;
-    const history=(Array.isArray(a.hist)?a.hist:[]).filter(h=>+h.t>=start&&+h.t<=now);if(!history.length)continue;
-    const pnl=history.reduce((s,h)=>s+(+h.pnl||0),0),wins=history.filter(h=>h.pnl>0).length;
+    const history=(Array.isArray(a.hist)?a.hist:[]).filter(h=>+h.t>=start&&+h.t<=now);
+    // Add up daily results, the same numbers as the Today board, so opening fees always count.
+    const daily=[...(Array.isArray(a.days)?a.days:[]).filter(d=>d?.day>=firstDay&&d.day!==a.day),...(a.day>=firstDay?[scored(a)].map(d=>({pnl:d.realized,trades:d.trades,wins:d.wins})):[])];
+    const sum=k=>daily.reduce((s,d)=>s+(+d[k]||0),0),kept=!!a.day;
+    const pnl=kept?sum('pnl'):history.reduce((s,h)=>s+(+h.pnl||0),0),wins=kept?sum('wins'):history.filter(h=>h.pnl>0).length,trades=kept?sum('trades'):history.length;
+    if(!trades)continue;
     const bestTrade=history.reduce((best,h)=>{const roe=+h.col?100*(+h.pnl||0)/+h.col:0;return !best||roe>best.roe?{m:h.m,lev:h.lev,roe}:best},null);
     const privacy=privOf(a),open=Array.isArray(a.pos)?a.pos:[];
-    rows.push({key:pubKey(id,a),name:pubName(id,a),shadow:privacy.shadow,sealed:privacy.sealed,pnl,roi:pnl/START*100,trades:history.length,wins,best:bestTrade,refills:0,open:open.length,pos:privacy.sealed?[]:open.slice(0,10).map(p=>({m:p.m,s:p.s,lev:p.lev,entry:p.entry,t:p.t})),seals:privacy.sealed?open.slice(0,10).map(p=>({seal:p.seal||null,t:p.t})):[],t:now});
+    rows.push({key:pubKey(id,a),name:pubName(id,a),shadow:privacy.shadow,sealed:privacy.sealed,pnl,roi:pnl/START*100,trades,wins,best:bestTrade,refills:0,open:open.length,pos:privacy.sealed?[]:open.slice(0,10).map(p=>({m:p.m,s:p.s,lev:p.lev,entry:p.entry,t:p.t})),seals:privacy.sealed?open.slice(0,10).map(p=>({seal:p.seal||null,t:p.t})):[],t:now});
   }
   rows.sort((a,b)=>b.pnl-a.pnl);
   const data={t:now,period,players:rows.length,rows:rows.slice(0,100).map((r,i)=>({rank:i+1,...r}))};

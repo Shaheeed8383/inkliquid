@@ -22,6 +22,7 @@ footer{margin-top:46px;padding-top:20px;border-top:1px solid var(--line);color:v
 @media(max-width:380px){.brand span{display:none}}
 
 /* ---------- Ink look ---------- */
+@font-face{font-family:"JetBrains Mono";src:url(/vendor/jetbrains-mono.woff2) format("woff2");font-weight:200 800;font-display:swap}
 @font-face{font-family:Manrope;src:url(/vendor/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
 :root{--dye:#9e70ff;--dye-deep:#7132f5;--dye-soft:#f2ecff}
 :root{--serif:Manrope,Inter,Arial,sans-serif;--sans:Manrope,Inter,Arial,sans-serif}
