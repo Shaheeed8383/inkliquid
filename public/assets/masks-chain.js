@@ -1,5 +1,5 @@
 // Small helpers for reading and calling the mask contract. No library, no keys.
-import {fn,errors} from './masks-calls.js?v=a0d5a9bd98';
+import {fn,errors} from './masks-calls.js?v=a68a9a631e';
 export const word=v=>BigInt(v).toString(16).padStart(64,'0');
 export const text=s=>{const b=[...new TextEncoder().encode(s)].map(x=>x.toString(16).padStart(2,'0')).join('');return word(b.length/2)+b.padEnd(Math.ceil(b.length/64)*64,'0')};
 // Each argument is a 64-digit word, or {tail} for text and lists.

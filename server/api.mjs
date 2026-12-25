@@ -1,5 +1,6 @@
 import {shadowRoute} from './shadow.mjs';
 import {feedbackRoute} from './feedback.mjs';
+import {earlyRoute} from './masks.mjs';
 import {graveyard,forgetGraves,stone,GRAVES_KEPT,GRAVES_A_DAY} from './graves.mjs';
 // Ink Liquid server API .
 // Every trade for a logged-in player is priced here from Hyperliquid, never by the browser,
@@ -701,6 +702,7 @@ export default async (req) => {
       return response;
     }
     if(path==='feedback')return await feedbackRoute(req,store);
+    if(path==='masks/early')return await earlyRoute(req,store);
     await loadSecret();
     if(path==='admin/metrics')return req.method==='GET'?await adminMetrics(req):new Response(null,{status:405,headers:{allow:'GET'}});
     if(path==='public/stats')return req.method==='GET'?await publicStats():new Response(null,{status:405,headers:{allow:'GET'}});

@@ -2,7 +2,7 @@
 import {createHash,randomBytes} from 'node:crypto';
 const out=(v,status=200)=>Response.json(v,{status,headers:{'cache-control':'no-store'}});
 const HOUR_MAX=5,DAY_MAX=500;
-async function take(limits,key,max){
+export async function take(limits,key,max){
  for(let i=0;i<8;i++){
   const old=await limits.getWithMetadata(key,{type:'json'}),n=old?.data?.n||0;
   if(n>=max)return false;

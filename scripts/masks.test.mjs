@@ -16,6 +16,7 @@ test('The page builds the same calls as a standard library', () => {
   same('setMintOpen', [true], call('setMintOpen', word(1)));
   same('reveal', ['https://inkliquid.xyz/masks-art/'], call('reveal', { tail: text('https://inkliquid.xyz/masks-art/') }));
   const to = ['0x' + '1'.repeat(40), '0x' + 'a'.repeat(40)]; same('gift', [to], call('gift', { tail: word(2) + to.map(a => word(a)).join('') }));
+  same('setEarly', [to, true], call('setEarly', { tail: word(2) + to.map(a => word(a)).join('') }, word(1)));
   const p = '0x' + '7'.repeat(64), h = 'https://inkliquid.xyz/masks-art/hidden.json', c = 'https://inkliquid.xyz/masks-art/collection.json';
   assert.equal('0x60' + args([p.slice(2), { tail: text(h) }, { tail: text(c) }]), encodeDeployData({ abi, bytecode: '0x60', args: [p, h, c] }));
   assert.ok(Object.keys(fn).length > 20);

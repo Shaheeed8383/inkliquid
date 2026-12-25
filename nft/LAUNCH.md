@@ -7,7 +7,7 @@ Do everything on the test network first, then repeat on Ink. Your wallet shows e
 3. **Open inkliquid.xyz/mask-launch.** Put the contract live, then set the price. Keep the contract address.
 4. **Connect the page.** Put the address in `public/assets/masks-config.js` with the network, then publish the website again.
 5. **Verify the code** on the explorer with `nft/verify-input.json` (compiler 0.8.28, standard JSON input), so buyers can read it.
-6. **Open the mint** on the launch page. Collect the money there whenever you like.
+6. **Early access:** ask Claude for the list, paste it on the launch page and open early access. Later, **open the mint** to everyone. Collect the money there whenever you like.
 7. **End the mint.** Wait about 10 seconds, then draw the shuffle within 4 minutes. If you miss it, press Draw twice, about 10 seconds apart.
 8. **Show the art.** Put the numbered files in `public/masks-art/`, publish, then press Show the art.
 9. **Later:** copy the art to permanent storage (IPFS), press Move it, check it, then lock it.

@@ -27,6 +27,7 @@ contract InkLiquidMasks is ERC721, ERC2981, Ownable2Step {
     uint256 public maxPerWallet = 5;
     uint256 public totalSupply;
     uint256 public gifted;
+    bool public earlyOpen;
     bool public mintOpen;
     bool public mintEnded;
     bool public drawn;
@@ -41,7 +42,10 @@ contract InkLiquidMasks is ERC721, ERC2981, Ownable2Step {
     string private _contractURI;
 
     mapping(address wallet => uint256) public minted;
+    /// @notice Wallets that can buy while only early access is open.
+    mapping(address wallet => bool) public early;
 
+    event EarlyOpen(bool open);
     event MintOpen(bool open);
     event PriceSet(uint256 price);
     event MintEnded(uint256 supply);
@@ -51,6 +55,7 @@ contract InkLiquidMasks is ERC721, ERC2981, Ownable2Step {
     event BatchMetadataUpdate(uint256 fromTokenId, uint256 toTokenId);
 
     error NotOpen();
+    error NotOnList();
     error SoldOut();
     error WrongPayment();
     error NoPrice();
@@ -72,7 +77,10 @@ contract InkLiquidMasks is ERC721, ERC2981, Ownable2Step {
 
     /// @notice Buy one or more masks. Send exactly price * count, so a price change can never overcharge you.
     function mint(uint256 count) external payable {
-        if (!mintOpen) revert NotOpen();
+        if (!mintOpen) {
+            if (!earlyOpen) revert NotOpen();
+            if (!early[msg.sender]) revert NotOnList();
+        }
         if (count == 0 || minted[msg.sender] + count > maxPerWallet) revert TooMany();
         if (totalSupply + count > MAX_SUPPLY - (RESERVED - gifted)) revert SoldOut();
         if (msg.value != price * count) revert WrongPayment();
@@ -94,13 +102,26 @@ contract InkLiquidMasks is ERC721, ERC2981, Ownable2Step {
 
     /// @notice Price in wei. It can only change while the mint is closed.
     function setPrice(uint256 price_) external onlyOwner {
-        if (mintOpen || mintEnded) revert WrongStep();
+        if (mintOpen || earlyOpen || mintEnded) revert WrongStep();
         price = price_;
         emit PriceSet(price_);
     }
 
     function setMaxPerWallet(uint256 max_) external onlyOwner {
         maxPerWallet = max_;
+    }
+
+    /// @notice Add or remove early access wallets.
+    function setEarly(address[] calldata wallets, bool allowed) external onlyOwner {
+        for (uint256 i; i < wallets.length; ++i) early[wallets[i]] = allowed;
+    }
+
+    /// @notice Open or close early access, for listed wallets only.
+    function setEarlyOpen(bool open) external onlyOwner {
+        if (mintEnded) revert WrongStep();
+        if (open && price == 0) revert NoPrice();
+        earlyOpen = open;
+        emit EarlyOpen(open);
     }
 
     function setMintOpen(bool open) external onlyOwner {
@@ -113,6 +134,7 @@ contract InkLiquidMasks is ERC721, ERC2981, Ownable2Step {
     /// @notice Ends the mint for good. No more masks can ever be made.
     function endMint() external onlyOwner {
         if (mintEnded) revert WrongStep();
+        earlyOpen = false;
         mintOpen = false;
         mintEnded = true;
         revealBlock = block.number + 5;
