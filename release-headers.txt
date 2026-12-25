@@ -1,0 +1,42 @@
+/ 
+  Cache-Control: no-store, max-age=0, must-revalidate
+/index.html
+  Cache-Control: no-store, max-age=0, must-revalidate
+/sw.js
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/assets/terminal-*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/home-*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/pro-desk.css
+  Cache-Control: public, max-age=31536000, immutable
+/assets/graveyard.js
+  Cache-Control: public, max-age=31536000, immutable
+/assets/graveyard.css
+  Cache-Control: public, max-age=31536000, immutable
+/assets/docs.css
+  Cache-Control: public, max-age=31536000, immutable
+/assets/weekly.css
+  Cache-Control: public, max-age=31536000, immutable
+/assets/own.css
+  Cache-Control: public, max-age=31536000, immutable
+/assets/story.css
+  Cache-Control: public, max-age=31536000, immutable
+/assets/masks.css
+  Cache-Control: public, max-age=31536000, immutable
+/assets/page.css
+  Cache-Control: public, max-age=31536000, immutable
+/assets/mask.js
+  Cache-Control: public, max-age=31536000, immutable
+/assets/sound.js
+  Cache-Control: public, max-age=31536000, immutable
+/assets/markets/*
+  Cache-Control: public, max-age=604800
+/assets/film.mp4
+  Cache-Control: public, max-age=86400
+/assets/*.webp
+  Cache-Control: public, max-age=86400
+/vendor/*
+  Cache-Control: public, max-age=2592000
