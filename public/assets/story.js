@@ -5,10 +5,10 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const life = ms => { const s = Math.max(1, Math.round(ms / 1000)); return s < 60 ? `${s} second${s === 1 ? '' : 's'}` : s < 3600 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${Math.floor(s / 3600)}h ${Math.floor(s % 3600 / 60)}m` };
 const what = g => `${String(g.m).split(':').pop()} ${g.s > 0 ? 'long' : 'short'} ${+(+g.lev).toFixed(1)}×`, pct = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: 1 }) + '%';
 const ago = t => { const m = Math.max(0, Date.now() - t) / 6e4; return m < 1 ? 'just now' : m < 60 ? `${Math.floor(m)}m ago` : m < 1440 ? `${Math.floor(m / 60)}h ago` : new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) };
-let mask, typing = 0, run = 0;
+let mask, typing = 0, run = 0, turn = 0;
 function say(moment) {
-  const t = voiceLine(mask.mood, moment), box = $('#line'); clearInterval(typing);
-  box.setAttribute('aria-label', t); $('#post').href = 'https://x.com/intent/post?text=' + encodeURIComponent(`“${t}”\n\n${mask.name}, one of 777 masks at @INKliquidxyz`) + '&url=' + encodeURIComponent('https://inkliquid.xyz/story#' + mask.id);
+  const t = moment === 'loss' && mask.lines?.length ? mask.lines[Math.floor(Math.random() * mask.lines.length)] : voiceLine(mask.mood, moment), box = $('#line'); clearInterval(typing);
+  box.setAttribute('aria-label', t); $('#post').href = 'https://x.com/intent/post?text=' + encodeURIComponent(`“${t}”\n\n${mask.name}, one of 777 masks at @INKliquidxyz`) + '&url=' + encodeURIComponent('https://inkliquid.xyz/story#' + (mask.page || mask.id));
   if (still) { box.textContent = t; return }
   let i = 0; box.textContent = ''; typing = setInterval(() => { i += 1; box.textContent = t.slice(0, i); if (i >= t.length) clearInterval(typing) }, 22);
   const f = $('.stFace'); f.classList.remove('talk'); void f.offsetWidth; f.classList.add('talk');
@@ -27,9 +27,11 @@ async function remember() {
     log.append(...j.log.map(event)); box.replaceChildren(facts, log);
   } catch { if (me === run) { const p = el('p', 'stWait', 'It isn’t answering right now. '), b = el('button', 'stAgain', 'Try again'); b.type = 'button'; b.onclick = remember; p.append(b); box.replaceChildren(p) } }
 }
-function show(id, move) {
-  mask = voiceMask(id) || VOICE_MASKS[Math.floor(Math.random() * VOICE_MASKS.length)]; const v = VOICES[mask.mood];
-  document.body.style.setProperty('--tone', v.tone); $('#face').src = mask.img; $('#face').alt = mask.name; $('#name').textContent = mask.name; $('#mood').textContent = `${v.name}. ${v.eyes}.`; $('#pick').href = '/terminal?mask=' + mask.id;
+async function show(id, move) {
+  const at = ++turn; let own = null; if (/^[1-9]\d{0,2}$/.test(id)) { try { const r = await fetch('/api/masks/token?n=' + id); if (r.ok) own = await r.json() } catch { } if (at !== turn) return }
+  $('#owner').hidden = !own; if (own) $('#owner').textContent = `Mask ${own.n} of 777. ${own.about}.` + (own.owner ? ` Owned by ${own.owner}.` : '');
+  mask = own && VOICES[own.mood] ? { ...own, id: 'n' + own.n, page: String(own.n) } : voiceMask(id) || VOICE_MASKS[Math.floor(Math.random() * VOICE_MASKS.length)]; const v = VOICES[mask.mood];
+  document.body.style.setProperty('--tone', v.tone); $('#face').src = mask.img; $('#face').alt = mask.name; $('#name').textContent = mask.name; $('#mood').textContent = `${v.name}. ${v.eyes}.`; $('#pick').href = own ? '/own' : '/terminal?mask=' + mask.id; $('#pick').textContent = own ? 'Is it yours? Open it' : 'Let it talk to you';
   document.title = `${mask.name} · Ink Liquid`; for (const a of $('#all').children) a.toggleAttribute('aria-current', a.dataset.id === mask.id);
   if (move) scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }); say('hello'); remember();
 }

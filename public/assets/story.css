@@ -18,3 +18,4 @@
 @media(max-width:800px){.stHero{grid-template-columns:minmax(0,1fr);gap:0;min-height:0}.stFace{width:min(84%,380px);margin:0 auto -8px}.stSay{text-align:left}#line{margin-top:18px}.stGo>*{flex:1 1 100%}.stFacts,.stHow ol{grid-template-columns:minmax(0,1fr);gap:0}.stHow li{padding-bottom:22px}#all{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 10px}#all img{border-radius:14px}.st .head nav a[href="/graveyard"]{display:none}}
 @media(max-width:440px){.st .head nav a[href="/story"]{display:none}#all{grid-template-columns:repeat(3,minmax(0,1fr))}.stLog li{flex-direction:column;gap:3px}}
 @media(prefers-reduced-motion:reduce){.stFace.talk::after,.stFace.talk img{animation:none}}
+#owner{margin:8px 0 0;color:var(--muted);font-size:15.5px}#owner[hidden]{display:none}

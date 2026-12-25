@@ -16,8 +16,8 @@ const myMaskName=()=>shadowOn()&&myAlias?myAlias:mainAcct()?.name||'Shadow';
 function paintRank(){
  const a=mainAcct();
  const btn=$('acctBtn');btn.classList.toggle('hasMask',!!a);
- const name=myMaskName(),r=rankOf(a),key=(a?name:'')+r.level;
- if(btn.dataset.mask!==key){btn.dataset.mask=key;if(a)btn.style.setProperty('--mask',`url("data:image/svg+xml,${encodeURIComponent(maskSvg(name,48,r.level))}")`)}
+ const name=myMaskName(),r=rankOf(a),worn=a?.wear?.img,key=(a?name:'')+r.level+(worn||'');
+ if(btn.dataset.mask!==key){btn.dataset.mask=key;if(a)btn.style.setProperty('--mask',worn?`url("${encodeURI(worn)}")`:`url("data:image/svg+xml,${encodeURIComponent(maskSvg(name,48,r.level))}")`)}
  if(!a)return;
  let box=$('maskRank');
  if(!box){box=document.createElement('section');box.id='maskRank';box.setAttribute('aria-label','Your mask');$('kp').before(box)}

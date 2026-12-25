@@ -2,6 +2,7 @@ import {shadowRoute} from './shadow.mjs';
 import {feedbackRoute} from './feedback.mjs';
 import {earlyRoute} from './masks.mjs';
 import {weeklyRoute} from './weekly.mjs';
+import {chainReader,ownRoute,tokenPage,checkWorn,forgetOwner} from './owners.mjs';
 import {STORY_MASKS,pickMask,remember,storyPart,storyKeys,maskStory,forgetStories} from './story.mjs';
 import {graveyard,forgetGraves,stone,GRAVES_KEPT,GRAVES_A_DAY} from './graves.mjs';
 // Ink Liquid server API .
@@ -266,7 +267,7 @@ async function apply(a, act, body, cache) {
       if (a.isDuel) throw new HttpErr(400, 'Pick a mask outside a challenge');
       if (body.forget) { body.gone = storyKeys(a); delete a.maskMem; if (a.mask) a.mask.story = false; return; }
       if (body.id === null) { delete a.mask; return; }
-      if (!STORY_MASKS.includes(body.id)) throw new HttpErr(400, 'That mask isn’t one you can pick');
+      if (!STORY_MASKS.includes(body.id) && !(a.wear && body.id === 'n' + a.wear.n)) throw new HttpErr(400, 'That mask isn’t one you can pick');
       pickMask(a, body.id, body.story === true, body.as); return;
     }
     case 'privacy': {
@@ -347,7 +348,7 @@ function boardRow(id, account) {
   const a=scored(account);
   const base = START * (1 + (a.refills || 0));
   const P = privOf(a);
-  return { id, pk: pubKey(id, a), shadow: P.shadow, sealed: P.sealed, day: a.day, name: pubName(id, a), pnl: a.realized, roi: a.realized / base * 100, trades: a.trades, wins: a.wins, vol: a.vol, best: a.best, refills: a.refills, open: a.pos.length,
+  return { id, pk: pubKey(id, a), shadow: P.shadow, sealed: P.sealed, day: a.day, name: pubName(id, a), pnl: a.realized, roi: a.realized / base * 100, trades: a.trades, wins: a.wins, vol: a.vol, best: a.best, refills: a.refills, open: a.pos.length, face: a.wear ? { n: a.wear.n, name: a.wear.name, img: a.wear.img } : undefined,
     pos: P.sealed ? [] : a.pos.slice(0, 10).map(p => ({ m: p.m, s: p.s, lev: p.lev, entry: p.entry, t: p.t })),
     seals: P.sealed ? a.pos.slice(0, 10).map(p => ({ seal: p.seal || null, t: p.t })) : [], t: Date.now() };
 }
@@ -377,7 +378,7 @@ async function periodLeaderboard(period){
     if(!trades)continue;
     const bestTrade=history.reduce((best,h)=>{const roe=+h.col?100*(+h.pnl||0)/+h.col:0;return !best||roe>best.roe?{m:h.m,lev:h.lev,roe}:best},null);
     const privacy=privOf(a),open=Array.isArray(a.pos)?a.pos:[];
-    rows.push({key:pubKey(id,a),name:pubName(id,a),shadow:privacy.shadow,sealed:privacy.sealed,pnl,roi:pnl/START*100,trades,wins,best:bestTrade,refills:0,open:open.length,pos:privacy.sealed?[]:open.slice(0,10).map(p=>({m:p.m,s:p.s,lev:p.lev,entry:p.entry,t:p.t})),seals:privacy.sealed?open.slice(0,10).map(p=>({seal:p.seal||null,t:p.t})):[],t:now});
+    rows.push({key:pubKey(id,a),name:pubName(id,a),shadow:privacy.shadow,sealed:privacy.sealed,pnl,roi:pnl/START*100,trades,wins,best:bestTrade,refills:0,open:open.length,face:a.wear?{n:a.wear.n,name:a.wear.name,img:a.wear.img}:undefined,pos:privacy.sealed?[]:open.slice(0,10).map(p=>({m:p.m,s:p.s,lev:p.lev,entry:p.entry,t:p.t})),seals:privacy.sealed?open.slice(0,10).map(p=>({seal:p.seal||null,t:p.t})):[],t:now});
   }
   rows.sort((a,b)=>b.pnl-a.pnl);
   const data={t:now,period,players:rows.length,rows:rows.slice(0,100).map((r,i)=>({rank:i+1,...r}))};
@@ -699,7 +700,7 @@ async function publicStats(){
 async function deleteAccount(req) {
   const id = await auth(req), day = dayInfo().key, was = await store('accounts').get(id, { type: 'json' }), graves = was?.graves || [];
   await Promise.all([...graves.map(g => store('graves').delete(g.id)), ...storyKeys(was).map(k => store('mask-story').delete(k)), store('accounts').delete(id), store('lb-' + day).delete(id), store('lb-' + prevDayKey()).delete(id), store('lb-launch1-' + day).delete(id), store('lb-launch1-' + prevDayKey()).delete(id), store('duelidx').delete(id), store('proofidx').delete(id), store('tmidx').delete(id)]);
-  await store('board').delete('top-launch1-' + day); forgetGraves(); forgetStories();
+  await store('board').delete('top-launch1-' + day); forgetGraves(); forgetStories(); await forgetOwner(store, id, was);
   return json({ deleted: true });
 }
 
@@ -723,7 +724,9 @@ export default async (req) => {
     if (path === 'account/delete' && req.method === 'POST') return await deleteAccount(req);
     if (path === 'tm' || path.startsWith('tm/')) return json({error:'Not found'},404);
     if (path === 'duel' || path.startsWith('duel/') || path === 'duels/mine') { const parts = path === 'duels/mine' ? ['duel', 'mine'] : path.split('/'); return await duelRoute(req, parts, new Map()); }
-    if (req.method === 'GET' && path === 'masks/story') { const m = url.searchParams.get('m'); return STORY_MASKS.includes(m) ? json(await maskStory(store, m)) : json({ error: 'Mask not found' }, 404); }
+    if (req.method === 'GET' && path === 'masks/open') return json({ open: chainReader.on() });
+    if (req.method === 'GET' && path === 'masks/token') { const m = await tokenPage(store, url.searchParams.get('n')); return m ? json(m) : json({ error: 'Mask not found' }, 404); }
+    if (req.method === 'GET' && path === 'masks/story') { const m = url.searchParams.get('m'); return STORY_MASKS.includes(m) || /^n[1-9]\d{0,2}$/.test(m || '') ? json(await maskStory(store, m)) : json({ error: 'Mask not found' }, 404); }
     if (req.method === 'GET' && path === 'graveyard') return json(await graveyard(store));
     if (req.method === 'GET' && path === 'leaderboard') {
       const di = dayInfo(),period=url.searchParams.get('period');
@@ -736,6 +739,11 @@ export default async (req) => {
     }
     const id = await auth(req);
     const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
+    if (path === 'own' || path.startsWith('own/')) {
+      if ((path === 'own') !== (req.method === 'GET')) return new Response(null, { status: 405 });
+      const edit = async (who, fn) => { for (let i = 0; i < 5; i++) { const g = await store('accounts').getWithMetadata(who, { type: 'json' }); fn(g.data); if ((await store('accounts').setJSON(who, g.data, { onlyIfMatch: g.etag })).modified !== false) return; } throw new HttpErr(409, 'Busy, please retry'); };
+      return json(await ownRoute(path.slice(4), id, body, { store, Err: HttpErr, edit }));
+    }
     const act = path || 'me', accts = store('accounts'), cache = new Map();
     for (let attempt = 0; attempt < 4; attempt++) {
       const got = await accts.getWithMetadata(id, { type: 'json' });
@@ -748,8 +756,8 @@ export default async (req) => {
       const settled = (await settle(a)) | (await settleLive(a, cache));
       if (act === 'mask') body.as = nameAt(Date.now());
       await apply(a, act, body, cache);
-      const told = remember(a, seen, nameAt);
-      const changed = firstLaunchVisit || fresh || rolled || settled || act !== 'me';
+      const told = remember(a, seen, nameAt), worn = await checkWorn(a, store);
+      const changed = worn || firstLaunchVisit || fresh || rolled || settled || act !== 'me';
       if (changed) {
         const res = fresh ? await accts.setJSON(id, a, { onlyIfNew: true }) : await accts.setJSON(id, a, { onlyIfMatch: etag });
         if (res && res.modified === false) continue; // someone else wrote first: reload and retry

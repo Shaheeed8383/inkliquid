@@ -20,6 +20,8 @@
   Cache-Control: public, max-age=31536000, immutable
 /assets/weekly.css
   Cache-Control: public, max-age=31536000, immutable
+/assets/own.css
+  Cache-Control: public, max-age=31536000, immutable
 /assets/story.css
   Cache-Control: public, max-age=31536000, immutable
 /assets/masks.css

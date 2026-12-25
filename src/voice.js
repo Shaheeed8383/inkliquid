@@ -8,6 +8,7 @@ const voiceReal=()=>SRV()&&!duelCtx;
 const voiceId=()=>(mainAcct()?.type==='privy'?mainAcct()?.mask?.id:0)||voiceStore(VOICE_PICK)||null;
 /* Without a picked mask, today's own mask talks. Its codename decides the mood. */
 function voiceWho(){
+ const worn=voiceReal()&&mainAcct()?.wear;if(worn&&VOICES[worn.mood])return {id:'n'+worn.n,name:worn.name,mood:worn.mood,say:worn.say,face:`<img src="${esc(worn.img)}" width="620" height="620" alt="">`};
  const m=voiceMask(voiceId());if(m)return {...m,face:`<img src="${m.img}" width="620" height="620" alt="">`};
  const name=myMaskName();return {id:null,name,mood:VOICE_MOODS[voiceHash(name)%VOICE_MOODS.length],face:maskSvg(name,84,myRank().level)};
 }
@@ -16,7 +17,7 @@ function maskSay(moment,wait=900){
  if(!voiceOn()||document.hidden)return;clearTimeout(voiceTimer);
  voiceTimer=setTimeout(()=>{
   if(document.hidden||document.querySelector('.modal.open'))return;
-  const who=voiceWho(),v=VOICES[who.mood],line=voiceLine(who.mood,moment);$('maskSay')?.remove();clearTimeout(voiceGone);
+  const who=voiceWho(),v=VOICES[who.mood],own=who.say?.[moment==='big'?'win':moment],line=own&&Math.random()<.7?own:voiceLine(who.mood,moment);$('maskSay')?.remove();clearTimeout(voiceGone);
   const box=document.createElement('div');box.id='maskSay';box.style.setProperty('--tone',v.tone);
   box.innerHTML=`<div class="msFace" aria-hidden="true">${who.face}</div><div class="msTalk"><p role="status"></p><div><span>${esc(who.name)}</span><button type="button" data-pick>Change</button><button type="button" data-mute>Mute</button></div></div><button type="button" class="msX" aria-label="Close">×</button>`;
   document.body.append(box);box.querySelector('p').textContent=line;
@@ -50,6 +51,7 @@ function paintMaskPick(){
 }
 function openVoice(id){
  if(duelCtx)return toast('Leave the challenge first, then pick a mask.');
+ if(voiceReal()&&mainAcct()?.wear){location.href='/own';return}
  $('menu').classList.remove('open');voiceSel=voiceMask(id)?.id||voiceId();
  const grid=$('voiceGrid');if(!grid.children.length){
   const own=document.createElement('button');own.type='button';own.innerHTML=`<i aria-hidden="true"></i><span>Today’s own</span>`;grid.append(own);

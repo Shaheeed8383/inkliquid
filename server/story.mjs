@@ -15,7 +15,7 @@ export function pickMask(a,id,story,name,now=Date.now()){
 }
 /** Add newly closed trades. Runs before the account is saved, so a trade is counted once. */
 export function remember(a,seen,nameAt){
- if(!a.mask?.story)return false;const x=a.maskMem?.[a.mask.id];if(!x)return false;let any=false;
+ if(!a.mask?.story||(/^n\d/.test(a.mask.id)&&a.mask.id!=='n'+a.wear?.n))return false;const x=a.maskMem?.[a.mask.id];if(!x)return false;let any=false;
  for(const h of [...a.hist].reverse()){
   if(seen.has(h.id)||h.part||!(h.t0>=a.mask.since))continue;
   const roe=h.col>0?h.pnl/h.col*100:0,row={name:nameAt(h.t),m:h.m,s:h.s,lev:h.lev,roe:+roe.toFixed(1),life:Math.max(0,h.t-h.t0),t:h.t};
