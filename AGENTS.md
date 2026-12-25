@@ -9,4 +9,5 @@
 - Ink's logo is not used, and the pages say the project is independent. Keep it that way.
 - Run `npm test` and check phone and computer sizes before publishing.
 - Masks talk with lines written in advance in `src/mask-voice.js`: they tease the trade, never the person, and never push anyone to trade more. Trades reach a mask's public story only after the trader joins it, only once closed, and can always be removed.
+- Weekly prizes: four prizes of $10 in ETH on Ink, picked by hand for quality, never by luck, trading results or mask ownership. The owner pays from their own wallet; nothing here sends money. Entries are in the `weekly` bucket and stay private. Winners go in `weekly-winners` as `{round,kind,name,line,link}`.
 - The 777 masks are a separate, paid NFT collection the owner sells on OpenSea, on Ink. They never affect paper trading, ranks or rewards. Do not call them an investment or promise value. Never publish the token order or the full set before the reveal. The site only links to OpenSea and keeps the early access list; it has no wallet button.
