@@ -18,7 +18,7 @@ http.createServer(async (req, res) => {
     }
     const receipt = url.pathname.match(/^\/receipt\/([a-f0-9]{12})$/i);
     let file = path.join(root, decodeURIComponent(receipt ? '/receipt.html' : url.pathname === '/' ? '/index.html' : url.pathname));
-    if (!path.extname(file)) file = ['about', 'stats', 'feedback', 'graveyard', 'masks', 'mask-launch'].includes(url.pathname.slice(1)) ? file + '.html' : path.join(root, 'terminal.html');
+    if (!path.extname(file)) file = ['about', 'stats', 'feedback', 'graveyard', 'masks', 'docs'].includes(url.pathname.slice(1)) ? file + '.html' : path.join(root, 'terminal.html');
     if (!file.startsWith(root + path.sep)) { res.writeHead(403); return res.end(); }
     let body = await readFile(file); if (receipt) body = String(body).replaceAll('__RECEIPT_ID__', receipt[1]).replaceAll('__RECEIPT_URL__', origin + url.pathname);
     res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' }); res.end(body);

@@ -13,20 +13,21 @@
 <meta property="og:image" content="https://inkliquid.xyz/og-ink.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@INKliquidxyz"><meta name="twitter:title" content="Ink Liquid · Private paper trading"><meta name="twitter:description" content="Free paper trading on live markets, with private daily aliases and receipt proofs."><meta name="twitter:image" content="https://inkliquid.xyz/og-ink.jpg">
 <link rel="preload" href="/vendor/manrope.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/home-v3.css?v=5a1cdf03ce">
+<link rel="stylesheet" href="/assets/home-v3.css?v=58c18d1522">
 </head>
 <body>
 <div class="shell">
 <header class="header">
   <a class="brand" href="/" aria-label="Ink Liquid home"><img src="/assets/logo-transparent.webp" width="32" height="32" alt=""><span>INK LIQUID</span></a>
-  <nav class="desktopNav" aria-label="Main navigation"><a href="/terminal?open=markets">Markets</a><a href="/terminal?open=duels">Challenges</a><a href="/terminal?open=proof">Proof</a><a href="/learn">Learn</a></nav>
+  <nav class="desktopNav" aria-label="Main navigation"><a href="/terminal?open=markets">Markets</a><a href="/terminal?open=duels">Challenges</a><a href="/terminal?open=proof">Proof</a><a href="/docs">Docs</a><a href="/masks">Masks</a></nav>
   <div class="headEnd"><button type="button" class="soundBtn" id="soundBtn" aria-label="Sound" aria-pressed="false" title="Sound is off" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="sOn" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="sOff" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><a class="login" href="/terminal?open=login">Log in</a></div>
-  <details class="mobileNav"><summary aria-label="Open navigation menu"><span></span><span></span></summary><nav aria-label="Mobile navigation"><a href="/terminal?open=markets">Markets</a><a href="/terminal?open=duels">Challenges</a><a href="/terminal?open=proof">Proof</a><a href="/learn">Learn</a></nav></details>
+  <details class="mobileNav"><summary aria-label="Open navigation menu"><span></span><span></span></summary><nav aria-label="Mobile navigation"><a href="/terminal?open=markets">Markets</a><a href="/terminal?open=duels">Challenges</a><a href="/terminal?open=proof">Proof</a><a href="/docs">Docs</a><a href="/masks">Masks</a></nav></details>
 </header>
 
 <main>
 <section class="hero" aria-labelledby="heroTitle">
   <div class="heroCopy">
+    <a class="heroNews" href="#masks"><b>New</b>777 mask NFTs. Get early access <span aria-hidden="true">→</span></a>
     <h1 id="heroTitle">Enter the shadow.<br><em>Sealed in Ink.</em></h1>
     <p class="heroLead">Trade 370+ crypto, stock and gold markets at live prices, with $10,000 of pretend money. Other traders see a mask, never your name.</p>
     <div class="heroActions"><a class="button buttonPrimary" href="/terminal">Open the terminal <span aria-hidden="true">→</span></a><a class="button buttonOutline" data-demo href="/terminal?open=markets&amp;symbol=ETH-USD">Look around first</a></div>
@@ -46,6 +47,13 @@
   <div class="whoBox"><form class="who" action="/terminal"><label for="whoName">Who are you in the shadow?</label><div><input id="whoName" type="text" maxlength="18" placeholder="Type any name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"><button type="submit">Reveal</button></div></form>
   <div class="whoAct" hidden><button type="button" class="on" data-next>Now make a trade</button><button type="button" data-save>Save my mask</button><button type="button" data-rename>Change name</button></div><p class="whoSay" role="status"></p></div>
   </div>
+</section>
+
+<section class="masks777 section" id="masks" aria-labelledby="masksTitle">
+  <div class="plainHead"><div><h2 id="masksTitle">777 masks. No two the same.</h2><p>Collectible NFTs, drawn in 3D and coming to the Ink network. You’ll mint them on OpenSea. Price and date soon.</p></div><a href="/masks">See the masks</a></div>
+  <a class="masksRow" href="/masks" aria-label="See the masks"><img src="/assets/masks/69a565f673.webp" width="620" height="620" loading="lazy" alt=""><img src="/assets/masks/b4b17a432b.webp" width="620" height="620" loading="lazy" alt=""><img src="/assets/masks/62e182a773.webp" width="620" height="620" loading="lazy" alt=""><img src="/assets/masks/6e83fb70a3.webp" width="620" height="620" loading="lazy" alt=""><img src="/assets/masks/7cf634a0f8.webp" width="620" height="620" loading="lazy" alt=""></a>
+  <div class="masksJoin"><form id="early"><label for="earlyWallet">Get early access</label><div><input id="earlyWallet" name="wallet" type="text" maxlength="90" placeholder="Your Ink address, 0x…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" required aria-describedby="earlySay"><button class="button buttonPrimary">Join the list</button></div><p id="earlySay" role="status">Mint before everyone else. Joining is free. We only save the address.</p></form>
+  <dl aria-label="How rare they are"><div><dt>Common</dt><dd>420</dd></div><div><dt>Rare</dt><dd>210</dd></div><div><dt>Epic</dt><dd>105</dd></div><div><dt>Legendary</dt><dd>41</dd></div><div><dt>The Sovereign</dt><dd>1</dd></div></dl></div>
 </section>
 
 <section class="movers section" aria-labelledby="moversTitle" hidden>
@@ -95,11 +103,6 @@
   <figure class="inkWell"><canvas aria-hidden="true"></canvas><figcaption><strong></strong><small>Ink makes a new block every second</small></figcaption></figure></div>
 </section>
 
-<section class="masks777 section" aria-labelledby="masksTitle">
-  <div class="plainHead"><div><h2 id="masksTitle">777 masks, coming to Ink</h2><p>Every one is drawn in 3D and different from the rest. Join the list to buy first. Price and date soon.</p></div><a href="/masks">Get early access</a></div>
-  <a class="masksRow" href="/masks" aria-label="See the masks"><img src="/assets/masks/69a565f673.webp" width="620" height="620" loading="lazy" alt=""><img src="/assets/masks/b4b17a432b.webp" width="620" height="620" loading="lazy" alt=""><img src="/assets/masks/62e182a773.webp" width="620" height="620" loading="lazy" alt=""><img src="/assets/masks/6e83fb70a3.webp" width="620" height="620" loading="lazy" alt=""><img src="/assets/masks/7cf634a0f8.webp" width="620" height="620" loading="lazy" alt=""></a>
-</section>
-
 <section class="ask section" aria-labelledby="askTitle">
   <h2 id="askTitle">Fair questions</h2>
   <div class="askList">
@@ -114,10 +117,11 @@
 
 <section class="closing section"><h2>Your mask is waiting.</h2><p>Free, and no email needed.</p><a class="button buttonPrimary" href="/terminal">Open the terminal <span aria-hidden="true">→</span></a></section>
 </main>
-<footer class="footer"><a class="footerBrand" href="/">INK LIQUID</a><nav class="footerLinks" aria-label="Help and contact"><a href="https://x.com/INKliquidxyz" target="_blank" rel="me noopener">X</a><a href="mailto:dev@inkliquid.xyz">Email</a><a href="/masks">Masks</a><a href="/graveyard">Graveyard</a><a href="/feedback">Feedback</a><a href="/terminal#legal">Terms &amp; Privacy</a></nav><p>Paper trading only. No real money. Independent project, not affiliated with Ink or Kraken.</p></footer>
+<footer class="footer"><a class="footerBrand" href="/">INK LIQUID</a><nav class="footerLinks" aria-label="Help and contact"><a href="https://x.com/INKliquidxyz" target="_blank" rel="me noopener">X</a><a href="mailto:dev@inkliquid.xyz">Email</a><a href="/masks">Masks</a><a href="/graveyard">Graveyard</a><a href="/docs">Docs</a><a href="/feedback">Feedback</a><a href="/terminal#legal">Terms &amp; Privacy</a></nav><p>Paper trading only. No real money. Independent project, not affiliated with Ink or Kraken.</p></footer>
 </div>
 <dialog class="film" aria-label="Ink Liquid film"><button type="button" class="filmClose" aria-label="Close">×</button><div class="filmStage"><p role="status"></p></div><small>AI voice. Names, prices and profits in the film are examples.</small></dialog>
 <script>
+import('/assets/masks-early.js?v=1ecba95acb').catch(()=>{});
 import('/assets/home-fx.js?v=de073f9135').catch(()=>{});
 import('/assets/home-ink.js?v=802137a972').catch(()=>{});
 import('/assets/home-more.js?v=93c9f8e089').catch(()=>{});
