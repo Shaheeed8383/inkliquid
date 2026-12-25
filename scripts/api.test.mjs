@@ -106,6 +106,19 @@ test('Weekly profit matches the Today board, opening fee included',async()=>{
  const day=(await call('leaderboard',player)).me,week=(await call('leaderboard?period=week',player)).me;
  assert.ok(day.pnl<0);if(week)assert.ok(Math.abs(day.pnl-week.pnl)<1e-9);
 });
+test('Only a trader can bury a liquidated trade, the stone is anonymous, and it can be dug up',async()=>{
+ const t=await token('grave'),other=await token('grave-other');quote=50000;
+ const q=(await call('open',t,order)).account.pos[0];
+ const kept=(await call('close',t,{id:q.id})).account.hist[0];await call('bury',t,{id:kept.id},400);await call('open',t,{...order,lev:100});
+ quote=49000;const h=(await call('me',t,{})).account.hist.find(x=>x.why==='liq');quote=50000;assert.ok(h);
+ assert.equal((await call('graveyard')).count,0);await call('bury',other,{id:h.id},404);
+ const r=await call('bury',t,{id:h.id}),g=r.account.hist.find(x=>x.id===h.id).grave;assert.match(g,/^[a-f0-9]{12}$/);await call('bury',t,{id:h.id},400);
+ const yard=await call('graveyard');assert.equal(yard.count,1);const s=yard.stones[0];
+ assert.deepEqual(Object.keys(s).sort(),['id','lev','life','line','lost','m','name','s','t']);assert.equal(s.name,r.alias);assert.equal(s.lost,100);assert.ok(s.line.length>3);
+ assert.ok(!JSON.stringify(yard).includes(ids.get('grave')));
+ await call('unbury',t,{id:h.id});assert.equal((await call('graveyard')).count,0);
+ await call('bury',t,{id:h.id});assert.equal((await call('graveyard')).count,1);await call('account/delete',t,{});assert.equal((await call('graveyard')).count,0);
+});
 test('Closed history records a non-liquidated five percent price move',async()=>{
  const badgeToken=await token('badge-player');const p=(await call('open',badgeToken,order)).account.pos[0];quote=53000;
  await call('me',badgeToken,{});const closed=await call('close',badgeToken,{id:p.id});

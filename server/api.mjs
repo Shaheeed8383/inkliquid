@@ -1,5 +1,6 @@
 import {shadowRoute} from './shadow.mjs';
 import {feedbackRoute} from './feedback.mjs';
+import {graveyard,forgetGraves,stone,GRAVES_KEPT,GRAVES_A_DAY} from './graves.mjs';
 // Ink Liquid server API .
 // Every trade for a logged-in player is priced here from Hyperliquid, never by the browser,
 // so leaderboard results can't be faked from the client.
@@ -242,6 +243,21 @@ async function apply(a, act, body, cache) {
     case 'me': return;
     case 'onboarding': { a.onboardingDone = true; a.onboardingDoneAt = Date.now(); return; }
     case 'journal': { const h=a.hist.find(x=>x.id===+body.id);if(!h)throw new HttpErr(404,'Closed trade not found');const note=String(body.note||'').trim();if(note.length>500)throw new HttpErr(400,'Journal notes are limited to 500 characters');if(note)h.note=note;else delete h.note;return; }
+    // Burying a trade is always the trader's own choice, and it can be undone.
+    case 'bury': {
+      if (a.isDuel) throw new HttpErr(400, 'Challenge trades can’t be buried');
+      const h = a.hist.find(x => x.id === +body.id); if (!h) throw new HttpErr(404, 'Closed trade not found');
+      if (h.why !== 'liq') throw new HttpErr(400, 'Only liquidated trades can be buried');
+      if (h.grave) throw new HttpErr(400, 'This trade is already buried');
+      const kept = a.graves || [], today = dayInfo().key;
+      if (kept.length >= GRAVES_KEPT) throw new HttpErr(400, `You can keep ${GRAVES_KEPT} stones. Dig one up first.`);
+      if (kept.filter(g => g.day === today).length >= GRAVES_A_DAY) throw new HttpErr(400, `That’s ${GRAVES_A_DAY} burials today. Come back tomorrow.`);
+      h.grave = randomBytes(6).toString('hex'); a.graves = [...kept, { id: h.grave, day: today }]; return;
+    }
+    case 'unbury': {
+      const h = a.hist.find(x => x.id === +body.id); if (!h?.grave) throw new HttpErr(404, 'This trade isn’t buried');
+      body.grave = h.grave; a.graves = (a.graves || []).filter(g => g.id !== h.grave); delete h.grave; return;
+    }
     case 'privacy': {
       a.priv = { shadow: !!body.shadow, sealed: !!body.sealed };
       if (a.priv.sealed) a.pos.forEach(sealPos);
@@ -670,9 +686,9 @@ async function publicStats(){
 
 // Delete everything we keep about a player. Codenamed public records (past challenges, proofs) stay anonymous.
 async function deleteAccount(req) {
-  const id = await auth(req), day = dayInfo().key;
-  await Promise.all([store('accounts').delete(id), store('lb-' + day).delete(id), store('lb-' + prevDayKey()).delete(id), store('lb-launch1-' + day).delete(id), store('lb-launch1-' + prevDayKey()).delete(id), store('duelidx').delete(id), store('proofidx').delete(id), store('tmidx').delete(id)]);
-  await store('board').delete('top-launch1-' + day);
+  const id = await auth(req), day = dayInfo().key, graves = (await store('accounts').get(id, { type: 'json' }))?.graves || [];
+  await Promise.all([...graves.map(g => store('graves').delete(g.id)), store('accounts').delete(id), store('lb-' + day).delete(id), store('lb-' + prevDayKey()).delete(id), store('lb-launch1-' + day).delete(id), store('lb-launch1-' + prevDayKey()).delete(id), store('duelidx').delete(id), store('proofidx').delete(id), store('tmidx').delete(id)]);
+  await store('board').delete('top-launch1-' + day); forgetGraves();
   return json({ deleted: true });
 }
 
@@ -694,6 +710,7 @@ export default async (req) => {
     if (path === 'account/delete' && req.method === 'POST') return await deleteAccount(req);
     if (path === 'tm' || path.startsWith('tm/')) return json({error:'Not found'},404);
     if (path === 'duel' || path.startsWith('duel/') || path === 'duels/mine') { const parts = path === 'duels/mine' ? ['duel', 'mine'] : path.split('/'); return await duelRoute(req, parts, new Map()); }
+    if (req.method === 'GET' && path === 'graveyard') return json(await graveyard(store));
     if (req.method === 'GET' && path === 'leaderboard') {
       const di = dayInfo(),period=url.searchParams.get('period');
       const day = url.searchParams.get('day') === 'yesterday' ? prevDayKey() : di.key;
@@ -722,6 +739,8 @@ export default async (req) => {
         if (res && res.modified === false) continue; // someone else wrote first: reload and retry
         await store('lb-launch1-' + a.day).setJSON(id, boardRow(id, a));
         await addLeaves([...sealsOf(a)].filter(x => !before.has(x)));
+        if (act === 'bury') { const h = a.hist.find(x => x.id === +body.id), name = privOf(a).shadow ? aliasOf(id, dayInfo(h.t - 1).key) : a.name; await store('graves').setJSON(h.grave, stone(h.grave, h, name, parseInt(h.grave.slice(0, 6), 16))); forgetGraves(); }
+        if (act === 'unbury') { await store('graves').delete(body.grave); forgetGraves(); }
       }
       return json({ account: a, firstAccount: fresh, resetAt: dayInfo().end, alias: aliasOf(id, a.day), pk: pubKey(id, a) });
     }
