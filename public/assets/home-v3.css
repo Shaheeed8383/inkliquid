@@ -364,3 +364,8 @@ h1{margin-top:0}.heroLead{max-width:470px}
 @media(prefers-reduced-motion:reduce){.sayBox,.sayTips button,.filmOpen{transition:none}}
 
 .glassGrave{display:inline-block;margin-top:16px;color:var(--text);font-size:15px;text-decoration:underline;text-decoration-color:#9e70ff;text-underline-offset:5px}
+
+/* 777 masks */
+.masksRow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:26px}.masksRow img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:18px;transition:translate .5s cubic-bezier(.2,.8,.2,1)}.masksRow:hover img{translate:0 -6px}.masksRow:hover img:nth-child(even){translate:0 6px}.masksRow:focus-visible{outline:2px solid var(--accent);outline-offset:6px;border-radius:18px}
+@media(max-width:760px){.masksRow{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.masksRow img{border-radius:13px}.masksRow img:nth-child(n+4){display:none}}
+@media(prefers-reduced-motion:reduce){.masksRow img{transition:none}}
