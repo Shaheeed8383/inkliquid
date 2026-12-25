@@ -1335,6 +1335,7 @@ function applyServer(acc){
      if(document.body.classList.contains('fullOrder'))$('orderFold').click()}
     if(!newH.some(h=>h.why==='liq'))sealMoment(newH.find(h=>h.seal&&!h.part))}
   if(prev.hist){if(newH.some(h=>h.why==='liq')){const gone=newH.filter(h=>h.why==='liq');liqFx(gone);offerBury(gone)}else if(newH.some(h=>h.why==='tp'||h.why==='cap'||(h.pnl>0&&h.pnl>=h.col)))confetti()}
+  if(prev.hist)voiceReact(newH,newP,acc.hist);
   paintAcct();lineKey='-';tblKey='';tick();renderTbl(true);if($('mPos').classList.contains('open'))paintManage();
 }
 let syncT=0;
@@ -2039,6 +2040,7 @@ async function init(){
  if(wanted){const n=Object.keys(M).find(k=>M[k].short+'-USD'===wanted);if(n)select(n)}
  // A sentence written on the home page. It only fills in the order card; nothing opens until the trader confirms.
  const said=query.get('say');if(said){history.replaceState(null,'',location.pathname);openCommand();$('cmdText').value=said.slice(0,160);runCommand($('cmdText').value)}
+ const face=query.get('mask');if(face){history.replaceState(null,'',location.pathname);openVoice(face)}
  if(action==='social')openBoard();
  if(action==='duels')openDuels();
  if(action==='proof')openLab('proof');

@@ -1,6 +1,7 @@
 import {shadowRoute} from './shadow.mjs';
 import {feedbackRoute} from './feedback.mjs';
 import {earlyRoute} from './masks.mjs';
+import {STORY_MASKS,pickMask,remember,storyPart,storyKeys,maskStory,forgetStories} from './story.mjs';
 import {graveyard,forgetGraves,stone,GRAVES_KEPT,GRAVES_A_DAY} from './graves.mjs';
 // Ink Liquid server API .
 // Every trade for a logged-in player is priced here from Hyperliquid, never by the browser,
@@ -258,6 +259,14 @@ async function apply(a, act, body, cache) {
     case 'unbury': {
       const h = a.hist.find(x => x.id === +body.id); if (!h?.grave) throw new HttpErr(404, 'This trade isn’t buried');
       body.grave = h.grave; a.graves = (a.graves || []).filter(g => g.id !== h.grave); delete h.grave; return;
+    }
+    // Picking a mask only changes who talks to you. Joining its public story is a separate choice, and it can be undone.
+    case 'mask': {
+      if (a.isDuel) throw new HttpErr(400, 'Pick a mask outside a challenge');
+      if (body.forget) { body.gone = storyKeys(a); delete a.maskMem; if (a.mask) a.mask.story = false; return; }
+      if (body.id === null) { delete a.mask; return; }
+      if (!STORY_MASKS.includes(body.id)) throw new HttpErr(400, 'That mask isn’t one you can pick');
+      pickMask(a, body.id, body.story === true, body.as); return;
     }
     case 'privacy': {
       a.priv = { shadow: !!body.shadow, sealed: !!body.sealed };
@@ -687,9 +696,9 @@ async function publicStats(){
 
 // Delete everything we keep about a player. Codenamed public records (past challenges, proofs) stay anonymous.
 async function deleteAccount(req) {
-  const id = await auth(req), day = dayInfo().key, graves = (await store('accounts').get(id, { type: 'json' }))?.graves || [];
-  await Promise.all([...graves.map(g => store('graves').delete(g.id)), store('accounts').delete(id), store('lb-' + day).delete(id), store('lb-' + prevDayKey()).delete(id), store('lb-launch1-' + day).delete(id), store('lb-launch1-' + prevDayKey()).delete(id), store('duelidx').delete(id), store('proofidx').delete(id), store('tmidx').delete(id)]);
-  await store('board').delete('top-launch1-' + day); forgetGraves();
+  const id = await auth(req), day = dayInfo().key, was = await store('accounts').get(id, { type: 'json' }), graves = was?.graves || [];
+  await Promise.all([...graves.map(g => store('graves').delete(g.id)), ...storyKeys(was).map(k => store('mask-story').delete(k)), store('accounts').delete(id), store('lb-' + day).delete(id), store('lb-' + prevDayKey()).delete(id), store('lb-launch1-' + day).delete(id), store('lb-launch1-' + prevDayKey()).delete(id), store('duelidx').delete(id), store('proofidx').delete(id), store('tmidx').delete(id)]);
+  await store('board').delete('top-launch1-' + day); forgetGraves(); forgetStories();
   return json({ deleted: true });
 }
 
@@ -712,6 +721,7 @@ export default async (req) => {
     if (path === 'account/delete' && req.method === 'POST') return await deleteAccount(req);
     if (path === 'tm' || path.startsWith('tm/')) return json({error:'Not found'},404);
     if (path === 'duel' || path.startsWith('duel/') || path === 'duels/mine') { const parts = path === 'duels/mine' ? ['duel', 'mine'] : path.split('/'); return await duelRoute(req, parts, new Map()); }
+    if (req.method === 'GET' && path === 'masks/story') { const m = url.searchParams.get('m'); return STORY_MASKS.includes(m) ? json(await maskStory(store, m)) : json({ error: 'Mask not found' }, 404); }
     if (req.method === 'GET' && path === 'graveyard') return json(await graveyard(store));
     if (req.method === 'GET' && path === 'leaderboard') {
       const di = dayInfo(),period=url.searchParams.get('period');
@@ -730,11 +740,13 @@ export default async (req) => {
       let a = got?.data, etag = got?.etag;
       const fresh = !a;
       if (fresh) { a = newAccount(cleanName(body.name) || 'Trader ' + id.slice(-4)); a.day = dayInfo().key; }
-      const before = sealsOf(a);
+      const before = sealsOf(a), seen = new Set(a.hist.map(h => h.id)), nameAt = t => privOf(a).shadow ? aliasOf(id, dayInfo(t - 1).key) : a.name;
       const rolled = await rollover(id, a, cache);
       const firstLaunchVisit=beginLaunchScores(a);
       const settled = (await settle(a)) | (await settleLive(a, cache));
+      if (act === 'mask') body.as = nameAt(Date.now());
       await apply(a, act, body, cache);
+      const told = remember(a, seen, nameAt);
       const changed = firstLaunchVisit || fresh || rolled || settled || act !== 'me';
       if (changed) {
         const res = fresh ? await accts.setJSON(id, a, { onlyIfNew: true }) : await accts.setJSON(id, a, { onlyIfMatch: etag });
@@ -742,6 +754,8 @@ export default async (req) => {
         await store('lb-launch1-' + a.day).setJSON(id, boardRow(id, a));
         await addLeaves([...sealsOf(a)].filter(x => !before.has(x)));
         if (act === 'bury') { const h = a.hist.find(x => x.id === +body.id), name = privOf(a).shadow ? aliasOf(id, dayInfo(h.t - 1).key) : a.name; await store('graves').setJSON(h.grave, stone(h.grave, h, name, parseInt(h.grave.slice(0, 6), 16))); forgetGraves(); }
+        if (told || (act === 'mask' && a.mask?.story)) { const x = storyPart(a); await store('mask-story').setJSON(x.k, x); forgetStories(); }
+        if (act === 'mask' && body.gone) { await Promise.all(body.gone.map(k => store('mask-story').delete(k))); forgetStories(); }
         if (act === 'unbury') { await store('graves').delete(body.grave); forgetGraves(); }
       }
       return json({ account: a, firstAccount: fresh, resetAt: dayInfo().end, alias: aliasOf(id, a.day), pk: pubKey(id, a) });

@@ -7,7 +7,7 @@ const LINES={
  slow:['Held on longer than most.','Went out slowly, then all at once.','Had a good run. Mostly sideways.','Stayed until the very end.'],
  long:['It was going to bounce.','Zoom out, they said.','Bought the dip. It kept dipping.','Up only, until it wasn’t.'],
  short:['It could not go higher. It went higher.','Called the top. Called it early.','Right idea. Wrong hour.','Stood in front of a green candle.'],
- any:['The stop loss was tomorrow’s plan.','Read half a thread.','Only looked away for a second.','Trusted the trend. The trend moved on.','Said “just one more minute”.']
+ any:['The stop loss was tomorrow’s plan.','Read half a thread.','Only looked away for a second.','Trusted the trend. The trend moved on.','Said ‘just one more minute’.']
 };
 export function epitaph(h,pick){
  const life=h.t-h.t0,sets=[LINES.any,h.s>0?LINES.long:LINES.short];

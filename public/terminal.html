@@ -2,7 +2,7 @@
 <html lang="en" data-skin="Liquid">
 <head>
 <script>try{const t=+sessionStorage.getItem('sl_enter');sessionStorage.removeItem('sl_enter');if(Date.now()-t<15000)document.documentElement.classList.add('arriving')}catch{}</script>
-<script id="terminalBundle" type="application/json" data-src="/assets/terminal-d6c28315b4e43648.js"></script>
+<script id="terminalBundle" type="application/json" data-src="/assets/terminal-1231fd5d72696c1f.js"></script>
 <script>
 (()=>{
  let pending=null,queued=null,ready=false;
@@ -2189,7 +2189,7 @@ td{border-color:#ffffff10}
 @media(prefers-reduced-motion:reduce){body::before{animation:none!important}}
 @media(forced-colors:active){#tr .tradeDock #go{color:ButtonText!important;background:ButtonFace!important;border:1px solid ButtonText!important}}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><link rel="stylesheet" href="/assets/pro-desk.css?v=061c9227bb"></head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><link rel="stylesheet" href="/assets/pro-desk.css?v=f03b46fc71"></head>
 <body data-v="trade">
 <div id="hero" hidden>
   <div class="hshade" aria-hidden="true"></div>
@@ -2261,9 +2261,9 @@ td{border-color:#ffffff10}
     <div><div class="mute" style="font-size:12px" id="mType"></div><div class="who" id="mWho"></div></div>
     <div class="mcode" id="mCode" hidden></div>
     <div class="shadowActions"><button class="btn" id="traderCardBtn" aria-haspopup="dialog">Passport</button></div>
-    <button type="button" class="btn slInstall"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Install app</button><button class="btn" hidden id="guestUpgrade">Log in</button><button class="btn" id="mTour">Take the tour</button><a class="btn" href="/docs">Docs</a><a class="btn" href="/masks">The 777 masks</a><a class="btn" href="/graveyard">The Graveyard</a>
+    <button type="button" class="btn slInstall"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Install app</button><button class="btn" hidden id="guestUpgrade">Log in</button><button class="btn" id="mTour">Take the tour</button><a class="btn" href="/docs">Docs</a><button type="button" class="btn" id="mVoiceBtn">Pick your mask</button><a class="btn" href="/masks">The 777 masks</a><a class="btn" href="/graveyard">The Graveyard</a>
     <button class="btn" id="mPriv"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 9c0-1.1.9-2 2-2h16a2 2 0 0 1 2 2v1c0 3.9-2.7 7-6 7-1.7 0-3-1-4-2.4C11 16 9.7 17 8 17c-3.3 0-6-3.1-6-7V9zm5.5 1.2c-1.3 0-2.3.6-2.6 1.6 1 .7 2.4.9 3.7.5.5-.2.9-.6.9-1.1-.4-.6-1.1-1-2-1zm9 0c-.9 0-1.6.4-2 1 0 .5.4.9.9 1.1 1.3.4 2.7.2 3.7-.5-.3-1-1.3-1.6-2.6-1.6z"/></svg> Privacy settings</button>
-    <div class="profilePrefs"><label class="chk" hidden id="vibeLabel"><input type="checkbox" id="vibe"> Fill vibration</label><label class="chk"><input type="checkbox" id="snd"> Sound effects</label><label class="chk"><input type="checkbox" id="still"> Reduce motion</label></div>
+    <div class="profilePrefs"><label class="chk" hidden id="vibeLabel"><input type="checkbox" id="vibe"> Fill vibration</label><label class="chk"><input type="checkbox" id="snd"> Sound effects</label><label class="chk"><input type="checkbox" id="voiceOn"> Mask talks</label><label class="chk"><input type="checkbox" id="still"> Reduce motion</label></div>
     <button class="btn" id="mOut">Log out</button>
   </div>
 </header>
@@ -2559,6 +2559,18 @@ td{border-color:#ffffff10}
     <div class="tbl" id="lbTbl" style="max-height:55vh"></div>
   </div>
 </div>
+<div class="modal" id="mVoice" role="dialog" aria-modal="true" aria-labelledby="vcT">
+  <div class="sheet wide">
+    <button class="mx" data-x aria-label="Close">×</button>
+    <h2 id="vcT">Pick your mask</h2>
+    <p class="vcLead">It talks to you after your paper trades. It’s free, and it doesn’t change your balance, your rank or how others see you.</p>
+    <div id="voiceGrid" role="group" aria-label="Masks"></div>
+    <div id="voiceNow" aria-live="polite"></div>
+    <div class="vcGo"><button type="button" id="voiceJoin">Pick it and join its story</button><button type="button" id="voiceJust">Just pick it</button></div>
+    <p id="voiceNote">Joining is public. Trades you open from now on appear on the mask’s page once they close: your name on the board that day, the market, side, leverage, result in percent and how long it lasted. If few people have joined, others may guess which codenames are you.</p>
+    <div class="vcMore"><a id="voiceStory" href="/story">Read its story</a><button type="button" id="voiceForget" hidden>Remove my trades from every story</button></div>
+  </div>
+</div>
 <div class="modal" id="mLegal" role="dialog" aria-modal="true" aria-labelledby="lgT2">
   <div class="sheet wide how">
     <button class="mx" data-x aria-label="Close">×</button>
@@ -2567,6 +2579,7 @@ td{border-color:#ffffff10}
     <p><b>Paper trading only.</b> Ink Liquid is a simulation. Trading here has no deposits, withdrawals, real positions or entry fees. Balances, profits and leaderboard ranks are virtual and have no monetary value.</p>
     <p><b>Surprise rewards.</b> We may give a surprise reward to some traders on the leaderboard. To be eligible, write a public post on X that tags @INKliquidxyz and includes your trader name, and keep it up until rewards are given. One post is enough, and what you say about us does not change your chances. The post links your trader name to your X account, so only do it if you are happy with that. Taking part is always free, and paying is never needed. We will never ask for a password, secret key or payment to give you a reward. We choose who gets a reward and what it is, and neither a post nor a rank promises one. Accounts that cheat, or people using more than one account, get nothing. Rewards are not trading profits, and we may change or stop them at any time.</p>
     <p><b>The Graveyard.</b> When a paper trade is liquidated, you can choose to bury it. Its stone is public and shows your codename from that day (or your display name, if Shadow mode is off), the market, side, leverage, how long the trade lasted and the paper money it lost. Nothing is buried unless you press the button. You can dig a stone up again from your History, and deleting your account removes your stones.</p>
+    <p><b>Mask stories.</b> You can pick a mask to talk to you for free. Its lines are written by us in advance, are only for fun and are not advice. If you also choose to join its story, paper trades you open after that appear on the mask’s public page once they close. The page shows your codename from that day (or your display name, if Shadow mode is off), the market, side, leverage, result in percent, time and how long the trade lasted. It does not say which codenames belong to the same person, but if few people have joined, others may guess. You can remove your trades from every story at any time under “Pick your mask”, and deleting your account removes them too. Picking a mask does not give you an NFT.</p>
     <p><b>Masks (NFTs).</b> The 777 Ink Liquid masks are separate from paper trading. The mint is not open yet. When it opens, you will mint on OpenSea, under OpenSea’s own terms. A mask will cost real money, paid from your own wallet on the Ink network, plus a network fee. Buying is optional. A mask does not change your paper balance, leaderboard rank or chance of a reward. It is a collectible picture, not an investment. We do not promise any value, income, resale or future use, and it may become worth nothing. Blockchain payments can’t be reversed, so sales are final unless the law where you live says otherwise. Your wallet address and masks are public on the blockchain. We never ask for your secret key or recovery phrase. If you join the early access list, we save the wallet address you give us and the time, only to run early access. To be removed, email dev@inkliquid.xyz. Being on the list does not guarantee a mask, and we may remove addresses that abuse it.</p>
     <p><b>Not financial advice.</b> Nothing on this site is investment, trading or financial advice. Simulated results ignore real-world costs and do not predict real results. Leveraged trading of real assets carries a high risk of loss.</p>
     <p><b>Prices.</b> Market data comes from Hyperliquid's public feed and may be delayed, interrupted or wrong. We may correct or reset results caused by data errors, bugs or abuse.</p>
